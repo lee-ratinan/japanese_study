@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Database\BaseConnection;
+
+/**
+ * Per-user learning state: which words / grammar points a user has learned, and
+ * when each is next due for review (a simple Leitner-box spaced repetition).
+ *
+ * Box 0 = new or just missed (due now). Each correct answer moves it up a box and
+ * pushes the next review further out; a wrong answer drops it back to box 0.
+ */
+class ReviewModel
+{
+    /** box => days until next review after a correct answer lands it in that box */
+    public const INTERVAL_DAYS = [0 => 0, 1 => 1, 2 => 3, 3 => 7, 4 => 14, 5 => 30];
+    public const MAX_BOX = 5;
+    public const TYPES = ['vocabulary', 'grammar'];
+
+    private BaseConnection $db;
+
+    public function __construct()
+    {
+        $this->db = db_connect();
+    }
+
+    private function table(string $type): string
+    {
+        if (! in_array($type, self::TYPES, true)) {
+            throw new \InvalidArgumentException("Unknown item type {$type}");
+        }
+
+        return 'user_' . $type;
+    }
+
+    public function get(int $userId, string $type, int $itemId): ?array
+    {
+        return $this->db->table($this->table($type))
+            ->where(['user_id' => $userId, $type . '_id' => $itemId])->get()->getRowArray();
+    }
+
+    /** Mark an item as learned by the user. Does nothing if it is already in their list. */
+    public function add(int $userId, string $type, int $itemId): void
+    {
+        if ($this->get($userId, $type, $itemId)) {
+            return;
+        }
+        $now = date('Y-m-d H:i:s');
+        $this->db->table($this->table($type))->insert([
+            'user_id' => $userId, $type . '_id' => $itemId, 'box' => 0, 'due_at' => $now, 'created_at' => $now,
+        ]);
+    }
+
+    public function remove(int $userId, string $type, int $itemId): void
+    {
+        $this->db->table($this->table($type))->where(['user_id' => $userId, $type . '_id' => $itemId])->delete();
+    }
+
+    /** Record a quiz answer: move the item between boxes and log it. */
+    public function record(int $userId, string $type, int $itemId, bool $correct, string $mode): void
+    {
+        $row = $this->get($userId, $type, $itemId);
+        $now = time();
+        if ($row) {
+            $box = $correct ? min((int) $row['box'] + 1, self::MAX_BOX) : 0;
+            $this->db->table($this->table($type))->where('id', $row['id'])->update([
+                'box'              => $box,
+                'due_at'           => date('Y-m-d H:i:s', $now + self::INTERVAL_DAYS[$box] * 86400),
+                'correct_count'    => (int) $row['correct_count'] + ($correct ? 1 : 0),
+                'wrong_count'      => (int) $row['wrong_count'] + ($correct ? 0 : 1),
+                'last_reviewed_at' => date('Y-m-d H:i:s', $now),
+            ]);
+        }
+        $this->db->table('quiz_log')->insert([
+            'user_id' => $userId, 'mode' => $mode, 'item_type' => $type, 'item_id' => $itemId,
+            'is_correct' => $correct ? 1 : 0, 'answered_at' => date('Y-m-d H:i:s', $now),
+        ]);
+    }
+
+    /** The user's words, with filters and paging. */
+    public function myWords(int $userId, array $filters, int $limit, int $offset): array
+    {
+        $b = $this->myWordsBuilder($userId, $filters);
+        $total = $b->countAllResults(false);
+        $sort = match ($filters['sort'] ?? '') {
+            'word'   => 'v.word ASC',
+            'due'    => 'uv.due_at ASC',
+            'weak'   => 'uv.box ASC, uv.wrong_count DESC',
+            default  => 'uv.created_at DESC',
+        };
+        $rows = $b->select('v.*, uv.box, uv.due_at, uv.correct_count, uv.wrong_count, uv.created_at AS learned_at')
+            ->orderBy($sort, '', false)->limit($limit, $offset)->get()->getResultArray();
+
+        return [$rows, $total];
+    }
+
+    private function myWordsBuilder(int $userId, array $f)
+    {
+        $b = $this->db->table('user_vocabulary uv')
+            ->join('vocabulary v', 'v.id = uv.vocabulary_id')
+            ->where('uv.user_id', $userId);
+        if (! empty($f['lang'])) {
+            $b->where('v.language_code', $f['lang']);
+        }
+        if (! empty($f['pos'])) {
+            // a parent (e.g. "verb") also matches its subtypes (Group 1/2/3)
+            $b->groupStart()->where('v.pos_id', (int) $f['pos'])
+              ->orWhereIn('v.pos_id', static fn ($s) => $s->select('id')->from('part_of_speech')->where('parent_id', (int) $f['pos']))
+              ->groupEnd();
+        }
+        if (! empty($f['level'])) {
+            $b->where('v.level', $f['level']);
+        }
+        if (! empty($f['due'])) {
+            $b->where('uv.due_at <=', date('Y-m-d H:i:s'));
+        }
+
+        return $b;
+    }
+
+    /** Numbers for the dashboard. */
+    public function stats(int $userId): array
+    {
+        $now = date('Y-m-d H:i:s');
+        $byLang = $this->db->table('user_vocabulary uv')
+            ->select('v.language_code, COUNT(*) AS total, SUM(uv.due_at <= ' . $this->db->escape($now) . ') AS due, SUM(uv.box >= 4) AS strong')
+            ->join('vocabulary v', 'v.id = uv.vocabulary_id')
+            ->where('uv.user_id', $userId)->groupBy('v.language_code')
+            ->get()->getResultArray();
+        $grammar = $this->db->table('user_grammar')
+            ->select('COUNT(*) AS total, SUM(due_at <= ' . $this->db->escape($now) . ') AS due')
+            ->where('user_id', $userId)->get()->getRowArray();
+        $week = $this->db->table('quiz_log')
+            ->select('COUNT(*) AS answered, SUM(is_correct) AS correct')
+            ->where('user_id', $userId)->where('answered_at >=', date('Y-m-d H:i:s', strtotime('-7 days')))
+            ->get()->getRowArray();
+        $boxes = $this->db->table('user_vocabulary')->select('box, COUNT(*) AS n')
+            ->where('user_id', $userId)->groupBy('box')->get()->getResultArray();
+
+        return [
+            'by_language' => array_column($byLang, null, 'language_code'),
+            'grammar'     => ['total' => (int) $grammar['total'], 'due' => (int) $grammar['due']],
+            'week'        => ['answered' => (int) $week['answered'], 'correct' => (int) $week['correct']],
+            'boxes'       => array_column($boxes, 'n', 'box'),
+        ];
+    }
+
+    public function recentWords(int $userId, int $limit = 8): array
+    {
+        return $this->db->table('user_vocabulary uv')
+            ->select('v.id, v.language_code, v.word, v.reading, uv.created_at AS learned_at')
+            ->join('vocabulary v', 'v.id = uv.vocabulary_id')
+            ->where('uv.user_id', $userId)->orderBy('uv.created_at', 'DESC')->limit($limit)
+            ->get()->getResultArray();
+    }
+}

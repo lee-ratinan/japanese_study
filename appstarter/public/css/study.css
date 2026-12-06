@@ -1,0 +1,98 @@
+:root {
+    --ai: #2f4a7a;          /* 藍 indigo */
+    --ai-soft: #e8edf6;
+    --shu: #c8553d;         /* 朱 vermilion */
+    --paper: #faf8f4;
+    --ink: #1f2430;
+    --line: #e6e1d8;
+    --bs-body-bg: var(--paper);
+    --bs-body-color: var(--ink);
+    --bs-primary: var(--ai);
+    --bs-primary-rgb: 47, 74, 122;
+    --bs-border-color: var(--line);
+    --bs-link-color: var(--ai);
+    --bs-link-color-rgb: 47, 74, 122;
+    --bs-link-hover-color: #1f3357;
+}
+body {
+    font-family: "Inter", "Noto Sans JP", "Noto Sans TC", system-ui, sans-serif;
+    background: var(--paper);
+}
+.cjk { font-family: "Noto Sans JP", "Noto Sans TC", sans-serif; }
+:lang(zh-TW), .lang-zh-TW-text, .lang-yue-text { font-family: "Noto Sans TC", "Noto Sans JP", sans-serif; }
+
+.btn-primary { --bs-btn-bg: var(--ai); --bs-btn-border-color: var(--ai); --bs-btn-hover-bg: #253c64; --bs-btn-hover-border-color: #253c64; --bs-btn-active-bg: #1f3357; }
+.btn-outline-primary { --bs-btn-color: var(--ai); --bs-btn-border-color: var(--ai); --bs-btn-hover-bg: var(--ai); --bs-btn-hover-border-color: var(--ai); --bs-btn-active-bg: var(--ai); }
+.form-control:focus, .form-select:focus { border-color: #8ea3c8; box-shadow: 0 0 0 .2rem rgba(47, 74, 122, .15); }
+
+/* nav */
+.app-nav { background: #fff; border-bottom: 1px solid var(--line); }
+.navbar-brand { font-weight: 700; color: var(--ink); }
+.brand-mark { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: .5rem; background: var(--shu); color: #fff; font-family: "Noto Sans JP"; font-size: 1rem; margin-right: .25rem; }
+.app-nav .nav-link { color: #555; font-weight: 500; }
+.app-nav .nav-link.active { color: var(--ai); }
+.nav-search { position: relative; }
+.nav-search i { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); color: #999; }
+.nav-search input { padding-left: 2rem; border-radius: 2rem; background: var(--paper); }
+.nav-user { color: var(--ink); text-decoration: none; }
+
+/* cards */
+.card { border-color: var(--line); border-radius: .75rem; }
+.card-header { background: transparent; border-color: var(--line); font-weight: 600; }
+.stat { font-size: 2rem; font-weight: 700; line-height: 1; }
+.stat-label { color: #777; font-size: .85rem; }
+.page-title { font-weight: 700; margin-bottom: .25rem; }
+
+/* language tags */
+.lang-badge { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .3rem; border-radius: .4rem; font-size: .8rem; font-weight: 700; font-family: "Noto Sans JP", "Noto Sans TC"; color: #fff; background: #777; vertical-align: middle; }
+.lang-ja { background: var(--shu); }
+.lang-zh-TW { background: #2e7d5b; }
+.lang-yue { background: #8a5a9e; }
+
+/* words */
+.word-big { font-size: 3rem; font-weight: 700; line-height: 1.1; font-family: "Noto Sans JP", "Noto Sans TC", sans-serif; }
+.word-reading { font-size: 1.25rem; color: #666; }
+.word-cell { font-family: "Noto Sans JP", "Noto Sans TC", sans-serif; font-size: 1.15rem; font-weight: 500; }
+.reading-cell { color: #777; font-size: .9rem; }
+.pos-chip { display: inline-block; padding: .1rem .55rem; border-radius: 1rem; background: var(--ai-soft); color: var(--ai); font-size: .8rem; font-weight: 500; }
+.meaning-list li { margin-bottom: .35rem; }
+.table > :not(caption) > * > * { background: transparent; }
+.table-hover > tbody > tr:hover > * { --bs-table-bg-state: #f3efe7; }
+.row-link { cursor: pointer; }
+
+.box-meter { display: inline-flex; gap: 3px; vertical-align: middle; }
+.box-meter .dot { width: 8px; height: 8px; border-radius: 50%; background: #ddd6c9; }
+.box-meter .dot.on { background: #2e7d5b; }
+.text-due { color: var(--shu); font-weight: 600; }
+
+/* forms */
+.form-label { font-weight: 500; font-size: .9rem; }
+.forms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .75rem; }
+.forms-grid .form-control { font-family: "Noto Sans JP", sans-serif; }
+.meaning-row + .meaning-row { margin-top: .5rem; }
+
+/* quiz */
+.quiz-card { max-width: 640px; margin: 0 auto; }
+.quiz-prompt { font-size: 3.2rem; font-weight: 700; font-family: "Noto Sans JP", "Noto Sans TC", sans-serif; line-height: 1.2; word-break: break-word; }
+.quiz-prompt.text-prompt { font-size: 1.6rem; font-family: "Inter", sans-serif; }
+.quiz-option { display: block; width: 100%; text-align: left; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .6rem; background: #fff; margin-bottom: .6rem; font-size: 1.05rem; transition: border-color .15s, background .15s; }
+.quiz-option:hover:not(:disabled) { border-color: var(--ai); background: var(--ai-soft); }
+.quiz-option .key { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: .35rem; background: #f0ece4; font-size: .8rem; margin-right: .6rem; color: #666; }
+.quiz-option.correct { border-color: #2e7d5b; background: #e7f4ed; }
+.quiz-option.wrong { border-color: var(--shu); background: #fbeae6; }
+.quiz-option:disabled { opacity: 1; color: inherit; }
+.quiz-typed { font-size: 1.6rem; text-align: center; font-family: "Noto Sans JP", sans-serif; }
+.mode-card { cursor: pointer; height: 100%; }
+.mode-card input { display: none; }
+.mode-card .card { height: 100%; transition: border-color .15s, box-shadow .15s; }
+.mode-card input:checked + .card { border-color: var(--ai); box-shadow: 0 0 0 2px var(--ai); }
+.progress { height: 6px; background: #ece6db; }
+.progress-bar { background: var(--ai); }
+
+.auth-wrap { max-width: 400px; margin: 8vh auto; }
+.explanation { white-space: pre-wrap; line-height: 1.7; }
+.example-sentence { font-family: "Noto Sans JP", "Noto Sans TC", sans-serif; font-size: 1.15rem; }
+
+.app-nav .nav-link, .app-nav .btn { white-space: nowrap; }
+@media (min-width: 992px) { .nav-search { min-width: 13rem; } }
+@media (max-width: 991.98px) { .nav-search { min-width: 0; } }

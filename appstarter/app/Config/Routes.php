@@ -1,0 +1,43 @@
+<?php
+
+use CodeIgniter\Router\RouteCollection;
+
+/** @var RouteCollection $routes */
+$routes->get('login', 'Auth::login');
+$routes->post('login', 'Auth::attempt');
+$routes->get('register', 'Auth::register');
+$routes->post('register', 'Auth::create');
+$routes->post('logout', 'Auth::logout');
+
+$routes->group('', ['filter' => 'auth'], static function ($routes) {
+    $routes->get('/', 'Dashboard::index');
+    $routes->get('search', 'Search::index');
+
+    $routes->get('words', 'Vocabulary::index');
+    $routes->get('words/new', 'Vocabulary::new');
+    $routes->post('words', 'Vocabulary::create');
+    $routes->get('words/(:num)', 'Vocabulary::show/$1');
+    $routes->get('words/(:num)/edit', 'Vocabulary::edit/$1');
+    $routes->post('words/(:num)', 'Vocabulary::update/$1');
+    $routes->post('words/(:num)/learn', 'Vocabulary::learn/$1');
+    $routes->post('words/(:num)/forget', 'Vocabulary::forget/$1');
+
+    $routes->get('grammar', 'Grammar::index');
+    $routes->get('grammar/new', 'Grammar::new');
+    $routes->post('grammar', 'Grammar::create');
+    $routes->get('grammar/(:num)', 'Grammar::show/$1');
+    $routes->get('grammar/(:num)/edit', 'Grammar::edit/$1');
+    $routes->post('grammar/(:num)', 'Grammar::update/$1');
+    $routes->post('grammar/(:num)/learn', 'Grammar::learn/$1');
+    $routes->post('grammar/(:num)/forget', 'Grammar::forget/$1');
+
+    $routes->get('quiz', 'Quiz::index');
+    $routes->post('quiz/start', 'Quiz::start');
+    $routes->get('quiz/play', 'Quiz::play');
+    $routes->post('quiz/answer', 'Quiz::answer');
+    $routes->post('quiz/next', 'Quiz::next');
+    $routes->get('quiz/result', 'Quiz::result');
+
+    $routes->get('api/conjugate', 'Api::conjugate');
+    $routes->get('api/meanings', 'Api::meanings');
+});
