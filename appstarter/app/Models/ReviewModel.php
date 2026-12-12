@@ -78,9 +78,15 @@ class ReviewModel
         ]);
     }
 
-    /** The user's words, with filters and paging. */
+    /**
+     * The user's words, with filters and paging. With show=new it lists dictionary
+     * words the user has not learned yet instead, so they can pick new ones to learn.
+     */
     public function myWords(int $userId, array $filters, int $limit, int $offset): array
     {
+        if (($filters['show'] ?? '') === 'new') {
+            return $this->newWords($userId, $filters, $limit, $offset);
+        }
         $b = $this->myWordsBuilder($userId, $filters);
         $total = $b->countAllResults(false);
         $sort = match ($filters['sort'] ?? '') {
@@ -95,11 +101,35 @@ class ReviewModel
         return [$rows, $total];
     }
 
+    /** Dictionary words not in the user's list, with the same language / type / level filters. */
+    private function newWords(int $userId, array $filters, int $limit, int $offset): array
+    {
+        $b = $this->db->table('vocabulary v')
+            ->whereNotIn('v.id', static fn ($s) => $s->select('vocabulary_id')->from('user_vocabulary')->where('user_id', $userId));
+        $this->applyWordFilters($b, $filters);
+        $total = $b->countAllResults(false);
+        $sort = ($filters['sort'] ?? '') === 'word' ? 'v.word ASC' : 'v.created_at DESC';
+        $rows = $b->select('v.*, NULL AS box, NULL AS due_at, NULL AS correct_count, NULL AS wrong_count, NULL AS learned_at', false)
+            ->orderBy($sort, '', false)->limit($limit, $offset)->get()->getResultArray();
+
+        return [$rows, $total];
+    }
+
     private function myWordsBuilder(int $userId, array $f)
     {
         $b = $this->db->table('user_vocabulary uv')
             ->join('vocabulary v', 'v.id = uv.vocabulary_id')
             ->where('uv.user_id', $userId);
+        $this->applyWordFilters($b, $f);
+        if (! empty($f['due'])) {
+            $b->where('uv.due_at <=', date('Y-m-d H:i:s'));
+        }
+
+        return $b;
+    }
+
+    private function applyWordFilters($b, array $f): void
+    {
         if (! empty($f['lang'])) {
             $b->where('v.language_code', $f['lang']);
         }
@@ -112,11 +142,6 @@ class ReviewModel
         if (! empty($f['level'])) {
             $b->where('v.level', $f['level']);
         }
-        if (! empty($f['due'])) {
-            $b->where('uv.due_at <=', date('Y-m-d H:i:s'));
-        }
-
-        return $b;
     }
 
     /** Numbers for the dashboard. */

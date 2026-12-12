@@ -11,10 +11,11 @@ class Vocabulary extends BaseController
 {
     private const PER_PAGE = 50;
 
-    /** The words this user has learned. */
+    /** The words this user has learned, or (show=new) dictionary words they have not learned yet. */
     public function index()
     {
         $filters = [
+            'show'  => $this->request->getGet('show') === 'new' ? 'new' : '',
             'lang'  => $this->request->getGet('lang'),
             'pos'   => $this->request->getGet('pos'),
             'level' => $this->request->getGet('level'),

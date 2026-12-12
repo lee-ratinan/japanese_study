@@ -1,4 +1,4 @@
-# Kotoba — language study system
+# Benkyō — language study system
 
 A CodeIgniter 4 app (in `appstarter/`) for recording vocabulary and grammar in Japanese,
 Taiwanese Mandarin, Cantonese (and any language you add later), looking words up, and

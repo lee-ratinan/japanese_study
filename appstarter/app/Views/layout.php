@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $this->renderSection("title") ?: "Study" ?> · Kotoba</title>
+    <title><?= $this->renderSection("title") ?: "Study" ?> · Benkyō</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 <?php if (session('user_id')): ?>
 <nav class="navbar navbar-expand-lg app-nav">
     <div class="container">
-        <a class="navbar-brand" href="<?= base_url('/') ?>"><span class="brand-mark">言</span> Kotoba</a>
+        <a class="navbar-brand" href="<?= base_url('/') ?>"><span class="brand-mark">勉</span> Benkyō</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu">
             <span class="navbar-toggler-icon"></span>
         </button>
