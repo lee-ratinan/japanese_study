@@ -1,26 +1,29 @@
 <?= $this->extend('layout') ?>
 <?= $this->section('title') ?>Quiz <?= $number ?>/<?= $total ?><?= $this->endSection() ?>
+<?= $this->section('bodyClass') ?>in-quiz<?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <?php
 $answered = $result !== null;
 $isText = mb_strlen($q['prompt']) > 12 && preg_match('/[a-z]/i', $q['prompt']);
 $link = base_url(($q['item_type'] === 'grammar' ? 'grammar/' : 'words/') . $q['item_id']);
+$done = $number - ($answered ? 0 : 1);
 ?>
 <div class="quiz-card">
-    <div class="d-flex justify-content-between small text-body-secondary mb-2">
-        <span><?= esc($mode) ?></span>
-        <span><?= $number ?> / <?= $total ?> · <?= $score ?> right</span>
+    <div class="quiz-top">
+        <a class="x" href="<?= base_url('quiz') ?>" aria-label="Stop the quiz"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
+        <div class="track" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="<?= $total ?>" aria-valuenow="<?= $done ?>"><i style="width: <?= round($done / $total * 100) ?>%"></i></div>
+        <span class="n"><?= $number ?> of <?= $total ?></span>
     </div>
-    <div class="progress mb-4"><div class="progress-bar" style="width: <?= round(($number - ($answered ? 0 : 1)) / $total * 100) ?>%"></div></div>
+    <h1 class="visually-hidden"><?= esc($mode) ?> quiz</h1>
 
-    <div class="card mb-3"><div class="card-body text-center py-5">
-        <div class="text-body-secondary small mb-3"><?= esc($q['ask']) ?></div>
+    <div class="q-card">
+        <div class="q-ask"><?= esc($q['ask']) ?></div>
         <div class="quiz-prompt <?= $isText ? 'text-prompt' : '' ?>"><?= esc($q['prompt']) ?></div>
-        <?php if ($q['prompt_sub']): ?><div class="text-body-secondary mt-2 cjk"><?= esc($q['prompt_sub']) ?></div><?php endif ?>
-    </div></div>
+        <?php if ($q['prompt_sub']): ?><div class="q-sub"><?= esc($q['prompt_sub']) ?></div><?php endif ?>
+    </div>
 
     <?php if ($q['kind'] === 'choice'): ?>
-        <form method="post" action="<?= base_url('quiz/answer') ?>" id="answer-form">
+        <form method="post" action="<?= base_url('quiz/answer') ?>" id="answer-form" class="opts">
             <?= csrf_field() ?>
             <?php foreach ($q['options'] as $i => $opt):
                 $cls = '';
@@ -29,39 +32,39 @@ $link = base_url(($q['item_type'] === 'grammar' ? 'grammar/' : 'words/') . $q['i
                     elseif ((string) $i === $result['given']) $cls = 'wrong';
                 } ?>
                 <button class="quiz-option cjk <?= $cls ?>" name="answer" value="<?= $i ?>" <?= $answered ? 'disabled' : '' ?>>
-                    <span class="key"><?= $i + 1 ?></span><?= esc($opt) ?>
+                    <span class="key"><?= $i + 1 ?></span><span><?= esc($opt) ?></span>
                 </button>
             <?php endforeach ?>
         </form>
     <?php else: ?>
         <form method="post" action="<?= base_url('quiz/answer') ?>" id="answer-form">
             <?= csrf_field() ?>
-            <input class="form-control form-control-lg quiz-typed mb-3 <?= $answered ? ($result['correct'] ? 'is-valid' : 'is-invalid') : '' ?>"
+            <label class="visually-hidden" for="answer">Your answer</label>
+            <input class="form-control form-control-lg quiz-typed mb-3 <?= $answered ? ($result['correct'] ? 'is-valid' : 'is-invalid') : '' ?>" id="answer"
                    name="answer" value="<?= esc($result['given'] ?? '') ?>" <?= $answered ? 'disabled' : 'autofocus' ?> autocomplete="off" autocapitalize="off" spellcheck="false" lang="ja">
             <?php if (! $answered): ?>
                 <div class="d-flex gap-2">
                     <button class="btn btn-primary btn-lg flex-grow-1">Check</button>
-                    <button class="btn btn-outline-secondary btn-lg" name="answer" value="" formnovalidate>I don't know</button>
+                    <button class="btn btn-outline-secondary btn-lg" name="answer" value="" formnovalidate>I don’t know</button>
                 </div>
             <?php endif ?>
         </form>
     <?php endif ?>
 
     <?php if ($answered): ?>
-        <div class="alert <?= $result['correct'] ? 'alert-success' : 'alert-danger' ?> mt-3 d-flex justify-content-between align-items-center">
-            <div>
-                <strong><?= $result['correct'] ? '正解! Correct.' : 'Not quite.' ?></strong>
-                <span class="ms-1">Answer: <span class="cjk"><?= esc($q['answer']) ?></span></span>
-            </div>
-            <a href="<?= $link ?>" target="_blank" class="small">Details <i class="bi bi-box-arrow-up-right"></i></a>
+        <div class="verdict <?= $result['correct'] ? 'good' : 'bad' ?>" role="status">
+            <p>
+                <b><?= $result['correct'] ? 'Correct' : 'Not quite' ?></b>
+                The answer is <span class="cjk"><?= esc($q['answer']) ?></span>. <a href="<?= $link ?>" target="_blank">Open this <?= $q['item_type'] === 'grammar' ? 'grammar point' : 'word' ?></a>
+            </p>
+            <form method="post" action="<?= base_url('quiz/next') ?>" id="next-form">
+                <?= csrf_field() ?>
+                <button class="btn btn-primary" autofocus><?= $number < $total ? 'Next question' : 'See results' ?></button>
+            </form>
         </div>
-        <form method="post" action="<?= base_url('quiz/next') ?>" id="next-form">
-            <?= csrf_field() ?>
-            <button class="btn btn-primary btn-lg w-100" autofocus><?= $number < $total ? 'Next' : 'See results' ?> <i class="bi bi-arrow-right"></i></button>
-        </form>
-        <p class="text-center small text-body-secondary mt-2">Press Enter to continue</p>
+        <p class="hint">Press <kbd>Enter</kbd> to continue</p>
     <?php elseif ($q['kind'] === 'choice'): ?>
-        <p class="text-center small text-body-secondary mt-2">Press 1–<?= count($q['options']) ?> to answer</p>
+        <p class="hint">Press <kbd>1</kbd> to <kbd><?= count($q['options']) ?></kbd> to answer</p>
     <?php endif ?>
 </div>
 <?= $this->endSection() ?>
@@ -70,9 +73,10 @@ $link = base_url(($q['item_type'] === 'grammar' ? 'grammar/' : 'words/') . $q['i
 document.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
     const next = document.getElementById('next-form');
-    if (next && e.key === 'Enter') { e.preventDefault(); next.submit(); return; }
-    const btn = document.querySelector('.quiz-option:not(:disabled):nth-of-type(' + e.key + ')');
-    if (/^[1-9]$/.test(e.key) && btn) btn.click();
+    if (next && e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); next.submit(); return; }
+    if (!/^[1-9]$/.test(e.key)) return;
+    const btn = document.querySelectorAll('.quiz-option:not(:disabled)')[+e.key - 1];
+    if (btn) btn.click();
 });
 </script>
 <?= $this->endSection() ?>

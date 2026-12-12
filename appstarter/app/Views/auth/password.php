@@ -2,7 +2,8 @@
 <?= $this->section('title') ?>Change password<?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <div class="auth-wrap">
-    <h1 class="h4 fw-bold text-center mb-4">Change password</h1>
+    <img class="logo" src="<?= base_url('favicon.svg') ?>" alt="">
+    <h1 class="h3 fw-bold text-center mb-4">Change password</h1>
     <div class="card"><div class="card-body p-4">
         <form method="post" action="<?= base_url('password') ?>">
             <?= csrf_field() ?>

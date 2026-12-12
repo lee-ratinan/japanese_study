@@ -3,9 +3,9 @@
 <?= $this->section('content') ?>
 <div class="auth-wrap">
     <div class="text-center mb-4">
-        <div class="brand-mark mx-auto mb-2" style="width:3rem;height:3rem;font-size:1.5rem;border-radius:.8rem">勉</div>
-        <h1 class="h4 fw-bold">Benkyō</h1>
-        <p class="text-body-secondary">Your words in Japanese, Mandarin, Cantonese and more.</p>
+        <img class="logo" src="<?= base_url('favicon.svg') ?>" alt="">
+        <h1 class="h3 fw-bold">Benkyō</h1>
+        <p class="text-quiet">Your words in Japanese, Mandarin, Cantonese and more.</p>
     </div>
     <div class="card"><div class="card-body p-4">
         <form method="post" action="<?= base_url('login') ?>">

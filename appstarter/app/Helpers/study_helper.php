@@ -13,7 +13,7 @@ if (! function_exists('lang_badge')) {
     /** Small coloured language tag. */
     function lang_badge(string $code): string
     {
-        $short = ['ja' => '日', 'zh-TW' => '華', 'yue' => '粵', 'ko' => '한', 'haw' => '🏝️'][$code] ?? strtoupper($code);
+        $short = ['ja' => '日', 'zh-TW' => '華', 'yue' => '粵', 'ko' => '한', 'haw' => '🏝️', 'th' => 'ท'][$code] ?? strtoupper($code);
 
         return '<span class="lang-badge lang-' . esc($code, 'attr') . '" title="' . esc(lang_name($code), 'attr') . '">' . esc($short) . '</span>';
     }
@@ -50,10 +50,56 @@ if (! function_exists('due_label')) {
         }
         $diff = strtotime($dueAt) - time();
         if ($diff <= 0) {
-            return '<span class="text-due">due now</span>';
+            return '<span class="text-due">Due now</span>';
         }
         $days = (int) ceil($diff / 86400);
 
-        return '<span class="text-body-secondary">in ' . $days . ' day' . ($days > 1 ? 's' : '') . '</span>';
+        return '<span class="text-quiet">in ' . $days . ' day' . ($days > 1 ? 's' : '') . '</span>';
+    }
+}
+
+if (! function_exists('hw')) {
+    /** A word set in the headword face, tagged with its language so CJK glyphs pick the right font. */
+    function hw(string $text, string $lang, string $class = 'hw'): string
+    {
+        return '<span class="' . esc($class, 'attr') . '" lang="' . esc($lang, 'attr') . '">' . esc($text) . '</span>';
+    }
+}
+
+if (! function_exists('due_phrase')) {
+    /** "Due now", "Due 3 days ago", "Next review in 2 days" for the review pile. */
+    function due_phrase(?string $dueAt): string
+    {
+        if (! $dueAt) {
+            return '';
+        }
+        $diff = time() - strtotime($dueAt);
+        if ($diff >= 0) {
+            $days = (int) floor($diff / 86400);
+
+            return $days < 1 ? 'Due now' : 'Due ' . $days . ' day' . ($days > 1 ? 's' : '') . ' ago';
+        }
+        $days = (int) ceil(-$diff / 86400);
+
+        return 'Next review in ' . $days . ' day' . ($days > 1 ? 's' : '');
+    }
+}
+
+if (! function_exists('strength_bar')) {
+    /** A bar split by Leitner box (0 = new or just missed … 5 = known well). */
+    function strength_bar(array $boxes, string $title = 'How well you know these words'): string
+    {
+        $out = '<span class="strength" role="img" aria-label="' . esc($title, 'attr') . ': ';
+        $parts = [];
+        $segs = '';
+        for ($b = 0; $b <= 5; $b++) {
+            $n = (int) ($boxes[$b] ?? 0);
+            if ($n) {
+                $segs .= '<i class="b' . $b . '" style="flex:' . $n . '"></i>';
+                $parts[] = $n . ' at level ' . $b;
+            }
+        }
+
+        return $out . esc(implode(', ', $parts) ?: 'no words', 'attr') . '" title="' . esc($title, 'attr') . '">' . $segs . '</span>';
     }
 }

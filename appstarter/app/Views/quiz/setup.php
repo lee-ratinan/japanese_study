@@ -1,8 +1,8 @@
 <?= $this->extend('layout') ?>
 <?= $this->section('title') ?>Quiz<?= $this->endSection() ?>
 <?= $this->section('content') ?>
-<h1 class="page-title h3">Quiz</h1>
-<p class="text-body-secondary">Questions come from your own list, the most overdue first. Right answers push a word's next review further away; a wrong answer brings it back soon.</p>
+<h1 class="page-title">Quiz</h1>
+<p class="lede mb-4" style="max-width:65ch">Questions come from your own list, the most overdue first. Right answers push a word's next review further away; a wrong answer brings it back soon.</p>
 <form method="post" action="<?= base_url('quiz/start') ?>">
     <?= csrf_field() ?>
     <div class="row g-3 mb-4">
@@ -11,8 +11,8 @@
                 <label class="mode-card d-block">
                     <input type="radio" name="mode" value="<?= $key ?>" <?= $last['mode'] === $key ? 'checked' : '' ?>>
                     <div class="card"><div class="card-body">
-                        <div class="fw-semibold"><?= esc($name) ?></div>
-                        <div class="small text-body-secondary"><?= esc($desc) ?></div>
+                        <div class="fw-bold mb-1"><?= esc($name) ?></div>
+                        <div class="text-quiet"><?= esc($desc) ?></div>
                     </div></div>
                 </label>
             </div>
@@ -49,14 +49,14 @@
                 <?php foreach ([5, 10, 20, 30, 50] as $n): ?><option <?= (int) $last['count'] === $n ? 'selected' : '' ?>><?= $n ?></option><?php endforeach ?>
             </select>
         </div>
-        <div class="col-md-1">
-            <div class="form-check mb-2">
+        <div class="col-md-auto">
+            <div class="form-check mb-2 text-nowrap">
                 <input class="form-check-input" type="checkbox" name="due_only" value="1" id="due_only" <?= ! empty($last['due_only']) ? 'checked' : '' ?>>
                 <label class="form-check-label" for="due_only">Due only</label>
             </div>
         </div>
     </div></div>
-    <button class="btn btn-primary btn-lg px-5"><i class="bi bi-play-fill"></i> Start</button>
+    <button class="btn btn-primary btn-lg px-5"><i class="bi bi-play-fill" aria-hidden="true"></i> Start quiz</button>
 </form>
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>

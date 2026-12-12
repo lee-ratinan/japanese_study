@@ -162,13 +162,53 @@ class ReviewModel
             ->get()->getRowArray();
         $boxes = $this->db->table('user_vocabulary')->select('box, COUNT(*) AS n')
             ->where('user_id', $userId)->groupBy('box')->get()->getResultArray();
+        $boxRows = $this->db->table('user_vocabulary uv')
+            ->select('v.language_code, uv.box, COUNT(*) AS n')
+            ->join('vocabulary v', 'v.id = uv.vocabulary_id')
+            ->where('uv.user_id', $userId)->groupBy(['v.language_code', 'uv.box'])
+            ->get()->getResultArray();
+        $boxesByLang = [];
+        foreach ($boxRows as $r) {
+            $boxesByLang[$r['language_code']][(int) $r['box']] = (int) $r['n'];
+        }
 
         return [
-            'by_language' => array_column($byLang, null, 'language_code'),
-            'grammar'     => ['total' => (int) $grammar['total'], 'due' => (int) $grammar['due']],
-            'week'        => ['answered' => (int) $week['answered'], 'correct' => (int) $week['correct']],
-            'boxes'       => array_column($boxes, 'n', 'box'),
+            'by_language'       => array_column($byLang, null, 'language_code'),
+            'grammar'           => ['total' => (int) $grammar['total'], 'due' => (int) $grammar['due']],
+            'week'              => ['answered' => (int) $week['answered'], 'correct' => (int) $week['correct']],
+            'boxes'             => array_column($boxes, 'n', 'box'),
+            'boxes_by_language' => $boxesByLang,
         ];
+    }
+
+    /** Answers per day for the last 7 days, oldest first: ['Y-m-d' => count]. */
+    public function answersByDay(int $userId): array
+    {
+        $days = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $days[date('Y-m-d', strtotime("-{$i} days"))] = 0;
+        }
+        $rows = $this->db->table('quiz_log')
+            ->select('DATE(answered_at) AS d, COUNT(*) AS n')
+            ->where('user_id', $userId)->where('answered_at >=', array_key_first($days) . ' 00:00:00')
+            ->groupBy('DATE(answered_at)')->get()->getResultArray();
+        foreach ($rows as $r) {
+            if (isset($days[$r['d']])) {
+                $days[$r['d']] = (int) $r['n'];
+            }
+        }
+
+        return $days;
+    }
+
+    /** The user's words with the earliest review dates: the top of their review pile. */
+    public function pile(int $userId, int $limit = 3): array
+    {
+        return $this->db->table('user_vocabulary uv')
+            ->select('v.id, v.language_code, v.word, v.reading, v.romanization, v.pos_id, uv.box, uv.due_at')
+            ->join('vocabulary v', 'v.id = uv.vocabulary_id')
+            ->where('uv.user_id', $userId)->orderBy('uv.due_at', 'ASC')->limit($limit)
+            ->get()->getResultArray();
     }
 
     public function recentWords(int $userId, int $limit = 8): array

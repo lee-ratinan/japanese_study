@@ -1,10 +1,10 @@
 <?= $this->extend('layout') ?>
 <?= $this->section('title') ?>Grammar<?= $this->endSection() ?>
 <?= $this->section('content') ?>
-<div class="d-flex justify-content-between align-items-end mb-3">
+<div class="head-row">
     <div>
-        <h1 class="page-title h3">Grammar</h1>
-        <p class="text-body-secondary mb-0"><?= $mine ? 'Grammar points in your list.' : 'Every grammar point in the shared library.' ?></p>
+        <h1 class="page-title">Grammar</h1>
+        <p class="lede"><?= $mine ? 'Grammar points in your list.' : 'Every grammar point in the shared library.' ?></p>
     </div>
     <a href="<?= base_url('grammar/new') ?>" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add grammar</a>
 </div>
@@ -25,7 +25,7 @@
     </div>
 </form>
 <?php if (! $rows): ?>
-    <div class="card"><div class="card-body text-body-secondary">No grammar points yet.</div></div>
+    <div class="empty">No grammar points here yet. <a href="<?= base_url('grammar/new') ?>">Add a grammar point</a></div>
 <?php else: ?>
 <div class="list-group">
     <?php foreach ($rows as $g): ?>
@@ -33,7 +33,7 @@
             <div class="d-flex align-items-center gap-3">
                 <?= lang_badge($g['language_code']) ?>
                 <div class="flex-grow-1">
-                    <span class="word-cell"><?= esc($g['pattern']) ?></span>
+                    <?= hw($g['pattern'], $g['language_code'], 'hw word-cell') ?>
                     <?php if ($g['level']): ?><span class="pos-chip ms-2"><?= esc($g['level']) ?></span><?php endif ?>
                     <div><?= esc($g['meaning_en']) ?></div>
                     <?php if ($g['connection']): ?><div class="small text-body-secondary cjk"><?= esc($g['connection']) ?></div><?php endif ?>
