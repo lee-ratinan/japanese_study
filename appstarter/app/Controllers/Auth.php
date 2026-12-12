@@ -66,6 +66,43 @@ class Auth extends BaseController
         return redirect()->to('/')->with('message', 'Welcome! Start by adding a word you learned today.');
     }
 
+    public function password()
+    {
+        return view('auth/password');
+    }
+
+    public function changePassword()
+    {
+        $rules = [
+            'current_password' => 'required',
+            'password'         => 'required|min_length[6]|differs[current_password]',
+            'password2'        => 'required|matches[password]',
+        ];
+        $messages = [
+            'current_password' => ['required' => 'Enter your current password.'],
+            'password'         => [
+                'required'   => 'Enter a new password.',
+                'min_length' => 'The new password must be at least 6 characters.',
+                'differs'    => 'The new password must be different from the current one.',
+            ],
+            'password2'        => ['required' => 'Enter the new password again.', 'matches' => 'The new passwords do not match.'],
+        ];
+        if (! $this->validate($rules, $messages)) {
+            return redirect()->back()->with('errors', $this->validator->getErrors());
+        }
+        $model = new UserModel();
+        $user = $model->find($this->userId());
+        if (! $user || ! password_verify((string) $this->request->getPost('current_password'), $user['password_hash'])) {
+            return redirect()->back()->with('error', 'Your current password is wrong.');
+        }
+        $model->update($user['id'], [
+            'password_hash' => password_hash((string) $this->request->getPost('password'), PASSWORD_DEFAULT),
+        ]);
+        session()->regenerate(true);
+
+        return redirect()->to('/')->with('message', 'Your password was changed.');
+    }
+
     public function logout()
     {
         session()->destroy();

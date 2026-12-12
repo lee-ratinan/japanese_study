@@ -41,6 +41,7 @@
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li class="dropdown-item-text small text-body-secondary">@<?= esc(session('username')) ?></li>
                     <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item<?= $path === '/password' ? ' active' : '' ?>" href="<?= base_url('password') ?>"><i class="bi bi-key"></i> Change password</a></li>
                     <li>
                         <form method="post" action="<?= base_url('logout') ?>"><?= csrf_field() ?>
                             <button class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Log out</button>

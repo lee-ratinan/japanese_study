@@ -12,6 +12,8 @@ $routes->post('logout', 'Auth::logout');
 $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('/', 'Dashboard::index');
     $routes->get('search', 'Search::index');
+    $routes->get('password', 'Auth::password');
+    $routes->post('password', 'Auth::changePassword');
 
     $routes->get('words', 'Vocabulary::index');
     $routes->get('words/new', 'Vocabulary::new');
