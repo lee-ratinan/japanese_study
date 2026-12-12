@@ -50,6 +50,7 @@ body {
 .lang-yue { background: #8a5a9e; }
 .lang-ko { background: #253c64; }
 .lang-haw { background: #70fffb; }
+.lang-th { background: #ff8800; }
 
 /* words */
 .word-big { font-size: 3rem; font-weight: 700; line-height: 1.1; font-family: "Noto Sans JP", "Noto Sans TC", sans-serif; }
