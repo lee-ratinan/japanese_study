@@ -13,7 +13,7 @@ if (! function_exists('lang_badge')) {
     /** Small coloured language tag. */
     function lang_badge(string $code): string
     {
-        $short = ['ja' => '日', 'zh-TW' => '華', 'yue' => '粵'][$code] ?? strtoupper($code);
+        $short = ['ja' => '日', 'zh-TW' => '華', 'yue' => '粵', 'ko' => '한', 'haw' => '🏝️'][$code] ?? strtoupper($code);
 
         return '<span class="lang-badge lang-' . esc($code, 'attr') . '" title="' . esc(lang_name($code), 'attr') . '">' . esc($short) . '</span>';
     }

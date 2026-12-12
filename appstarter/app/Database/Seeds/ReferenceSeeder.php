@@ -44,6 +44,8 @@ class ReferenceSeeder extends Seeder
             ['expression', 'Expression / Phrase', null, null, []],
             ['prefix', 'Prefix', null, null, []],
             ['suffix', 'Suffix', null, null, []],
+            ['determiner', 'Demonstrative / Determiner', null, null, []],
+            ['question', 'Question word', null, null, []],
         ];
         $order = 0;
         foreach ($pos as [$code, $name, $lang, $conj, $children]) {

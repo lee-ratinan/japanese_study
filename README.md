@@ -16,6 +16,10 @@ docker exec -w /var/www/html/appstarter japanese_study php spark db:seed Referen
 docker exec -w /var/www/html/appstarter japanese_study php spark db:seed StarterSeeder   # optional sample words
 ```
 
+Or, without spark, load the plain SQL versions in `appstarter/app/Database/` in this order:
+`study_schema.sql` (tables), `seed_reference.sql` (required) and `seed_starter.sql` (optional).
+Use one route or the other: the SQL files don't record themselves in `study_migrations`.
+
 Then open <http://localhost:8204/register> to make an account. Set
 `study.allowRegistration=false` in `.env` once everyone has one.
 

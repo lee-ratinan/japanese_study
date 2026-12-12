@@ -48,6 +48,8 @@ body {
 .lang-ja { background: var(--shu); }
 .lang-zh-TW { background: #2e7d5b; }
 .lang-yue { background: #8a5a9e; }
+.lang-ko { background: #253c64; }
+.lang-haw { background: #70fffb; }
 
 /* words */
 .word-big { font-size: 3rem; font-weight: 700; line-height: 1.1; font-family: "Noto Sans JP", "Noto Sans TC", sans-serif; }
