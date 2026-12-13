@@ -14,6 +14,9 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('search', 'Search::index');
     $routes->get('password', 'Auth::password');
     $routes->post('password', 'Auth::changePassword');
+    $routes->get('profile', 'Profile::index');
+    $routes->post('profile', 'Profile::update');
+    $routes->get('avatar/(:segment)', 'Profile::avatar/$1');
 
     $routes->get('words', 'Vocabulary::index');
     $routes->get('words/new', 'Vocabulary::new');

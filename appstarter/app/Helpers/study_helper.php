@@ -103,3 +103,11 @@ if (! function_exists('strength_bar')) {
         return $out . esc(implode(', ', $parts) ?: 'no words', 'attr') . '" title="' . esc($title, 'attr') . '">' . $segs . '</span>';
     }
 }
+
+if (! function_exists('avatar_url')) {
+    /** URL of a stored profile picture, or null when the user has none. */
+    function avatar_url(?string $file): ?string
+    {
+        return $file ? base_url('avatar/' . rawurlencode($file)) : null;
+    }
+}

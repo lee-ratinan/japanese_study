@@ -113,7 +113,7 @@ class Auth extends BaseController
     private function startSession(array $user): void
     {
         session()->regenerate(true);
-        session()->set(['user_id' => (int) $user['id'], 'display_name' => $user['display_name'], 'username' => $user['username']]);
+        session()->set(['user_id' => (int) $user['id'], 'display_name' => $user['display_name'], 'avatar' => $user['avatar'] ?? null, 'username' => $user['username']]);
         (new UserModel())->update($user['id'], ['last_login_at' => date('Y-m-d H:i:s')]);
     }
 

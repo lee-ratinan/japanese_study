@@ -10,7 +10,7 @@ class UserModel extends Model
     protected $primaryKey = 'id';
     protected $returnType = 'array';
     protected $useTimestamps = true;
-    protected $allowedFields = ['username', 'display_name', 'password_hash', 'last_login_at'];
+    protected $allowedFields = ['username', 'display_name', 'avatar', 'password_hash', 'last_login_at'];
 
     public function findByUsername(string $username): ?array
     {
