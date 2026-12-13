@@ -15,7 +15,8 @@
     --miss: #C0392B;
     --miss-soft: #FBE7E4;
     --due: #C24E12;
-    --l-ja: #C8402F; --l-zh-TW: #2E7D5B; --l-yue: #8A5A9E; --l-ko: #2D4FA0; --l-th: #B07A00; --l-haw: #138A8A;
+    --l-ja: #C8402F; --l-zh-TW: #2E7D5B; --l-yue: #8A5A9E; --l-ko: #2D4FA0;
+    --l-th: #B07A00; --l-haw: #138A8A; --l-es: #f88000; --l-id: #ffcc00;
     --ui: "Atkinson Hyperlegible Next", "Noto Sans JP", "Noto Sans TC", "Noto Sans Thai", system-ui, sans-serif;
     --cjk: "Noto Sans JP", "Noto Sans TC", "Noto Sans Thai", sans-serif;
     --head: "Noto Serif JP", "Noto Serif TC", "Noto Sans Thai", serif;
@@ -138,6 +139,8 @@ h2.sec { font-size: 1.15rem; font-weight: 700; margin: 0 0 .9rem; }
 .lang-ko { background: var(--l-ko); }
 .lang-th { background: var(--l-th); }
 .lang-haw { background: var(--l-haw); }
+.lang-es { background: var(--l-es); }
+.lang-id { background: var(--l-id); }
 .pos-chip { display: inline-block; padding: .1rem .6rem; border-radius: 999px; background: #E8EBF0; color: var(--ink); font-size: .85rem; font-weight: 500; }
 
 /* ---------- home ---------- */
