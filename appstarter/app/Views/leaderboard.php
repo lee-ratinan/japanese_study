@@ -9,7 +9,7 @@ $top = $board['top'];
 $me = $board['me'];
 $meOutside = $me && ($me['rank'] === null || $me['rank'] > $TOP);
 // one scale for every bar on screen, so the known-well parts line up from the left edge
-$max = max(1, ...array_column($top, 'total'), ...($meOutside ? [$me['total']] : []));
+$max = max([1, ...array_column($top, 'total'), ...($meOutside ? [$me['total']] : [])]);
 $plural = fn (int $n, string $one, string $many) => $n . ' ' . ($n === 1 ? $one : $many);
 
 $row = function (array $r, ?string $sub = null) use ($userId, $max, $rankBox) {
