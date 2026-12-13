@@ -18,6 +18,12 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->post('profile', 'Profile::update');
     $routes->get('avatar/(:segment)', 'Profile::avatar/$1');
     $routes->get('ranks', 'Leaderboard::index');
+    $routes->get('reference', 'Reference::index');
+    $routes->get('kana', 'Kana::index');
+    $routes->get('hangul', 'Hangul::index');
+    $routes->get('zhuyin', 'Zhuyin::index');
+    $routes->get('jyutping', 'Jyutping::index');
+    $routes->get('thai', 'Thai::index');
 
     $routes->get('words', 'Vocabulary::index');
     $routes->get('words/new', 'Vocabulary::new');

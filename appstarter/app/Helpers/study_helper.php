@@ -154,3 +154,20 @@ if (! function_exists('rank_bar')) {
         return '<span class="strength" role="img" style="width:' . $w . '%" aria-label="' . esc($label, 'attr') . '" title="' . esc($label, 'attr') . '">' . $segs . '</span>';
     }
 }
+
+if (! function_exists('rtgs_plus')) {
+    /**
+     * Writes RTGS+ from a plain shorthand, so marks can be typed reliably.
+     * After a vowel letter (a e i o u ɔ): "_" makes it long (macron), then 1–4 sets the tone,
+     * in the order of the Thai tone marks: 1 low (à), 2 falling (â), 3 high (á), 4 rising (ǎ).
+     * No digit is mid. For a two-letter vowel the marks go on the first letter.
+     * Example: "s'wa_1ng" → s'wā̀ng, "kha_2o" → khā̂o.
+     */
+    function rtgs_plus(string $s): string
+    {
+        $tone = ['1' => "\u{0300}", '2' => "\u{0302}", '3' => "\u{0301}", '4' => "\u{030C}"];
+        $out = preg_replace_callback('/([aeiouɔ])(_?)([1-4]?)/u', static fn ($m) => $m[1] . ($m[2] ? "\u{0304}" : '') . ($m[3] ? $tone[$m[3]] : ''), $s);
+
+        return class_exists('Normalizer') ? \Normalizer::normalize($out, \Normalizer::FORM_C) : $out;
+    }
+}

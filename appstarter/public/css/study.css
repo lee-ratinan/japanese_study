@@ -380,3 +380,371 @@ h2.sec { font-size: 1.15rem; font-weight: 700; margin: 0 0 .9rem; }
 .pic-initial { width: 100%; height: 100%; display: grid; place-items: center; color: #fff; font-size: 5rem; font-weight: 700; }
 .pic-busy { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(24, 34, 58, .55); color: #fff; }
 .pic-zoom { width: 100%; max-width: 260px; }
+
+/* ---------- kana chart ---------- */
+.kana-page { max-width: 880px; }
+.key-hira { color: var(--ink); font-weight: 700; }
+.key-kata { color: var(--l-ja); font-weight: 700; }
+.kana-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.kana-tools .hide-tip { display: none; }
+.kana-tools.hiding .hide-tip { display: inline; }
+.kana-jump { display: flex; flex-wrap: wrap; gap: .4rem; }
+.kana-jump a { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: .25rem .8rem; text-decoration: none; color: var(--ink); font-size: .9rem; white-space: nowrap; }
+.kana-jump a:hover { border-color: var(--ink); }
+.kana-sec { background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; box-shadow: var(--lift); padding: 1.4rem 1.5rem 1.2rem; margin-bottom: 1.5rem; scroll-margin-top: 5rem; }
+.kana-sec h2 small { color: var(--muted); font-weight: 400; font-size: .95rem; }
+.kana-sec h2 [lang="ja"] { font-family: var(--cjk); font-weight: 500; color: var(--muted); margin-left: .25rem; }
+.kana-note { color: var(--muted); font-size: .9rem; margin: .9rem 0 0; }
+.kana-note b { color: var(--ink); }
+.kana-scroll { position: relative; overflow-x: auto; overflow-y: hidden; } /* relative: keeps visually-hidden labels inside the scroll box */
+.kana-grid { width: 100%; border-collapse: separate; border-spacing: 6px; table-layout: fixed; }
+.kana-grid thead th { text-align: center; color: var(--muted); font-weight: 700; font-size: .85rem; text-transform: lowercase; padding-bottom: .1rem; }
+.kana-grid th:first-child { width: 2.2rem; }
+.kana-grid tbody th { color: var(--muted); font-weight: 700; font-size: .85rem; text-align: center; vertical-align: middle; }
+.kana-grid td { padding: 0; height: 1px; }
+.kana-grid td.empty { background: repeating-linear-gradient(135deg, transparent 0 6px, #EEF0F4 6px 7px); border-radius: 12px; }
+.kana-grid td.old .kana { opacity: .55; border-style: dashed; }
+.kana { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); padding: .55rem .25rem .45rem; color: var(--ink); cursor: pointer; transition: border-color .15s, background .15s; }
+.kana:hover { border-color: var(--ink); background: var(--sheet); }
+.kana .pair { display: flex; align-items: baseline; justify-content: center; gap: .45rem; font-family: var(--head); font-weight: 700; font-size: 1.75rem; line-height: 1.15; }
+.kana .kata { color: var(--l-ja); }
+.kana .roma { font-size: .85rem; color: var(--muted); font-weight: 500; letter-spacing: .02em; }
+.kana-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; margin: 0; }
+.kana-list .kana { min-height: 5.2rem; }
+.kana-list .roma { text-align: center; line-height: 1.25; }
+#small .kana .roma { font-size: .78rem; }
+
+/* self-test: hidden parts come back on hover, focus or tap */
+.kana-sheet.no-hira .hira, .kana-sheet.no-kata .kata, .kana-sheet.no-roma .roma { visibility: hidden; }
+.kana-sheet .kana:hover :is(.hira, .kata, .roma), .kana-sheet .kana:focus-visible :is(.hira, .kata, .roma), .kana-sheet .kana.peek :is(.hira, .kata, .roma) { visibility: visible; }
+.kana-sheet.no-hira.no-kata .kana:not(:hover):not(.peek) .roma { font-size: 1.05rem; color: var(--ink); }
+
+@media (max-width: 767.98px) {
+    .kana-sec { padding: 1.1rem .8rem 1rem; border-radius: 16px; }
+    .kana-grid { border-spacing: 3px; }
+    .kana-grid th:first-child { width: 1.4rem; }
+    .kana { padding: .4rem .1rem .35rem; border-radius: 10px; }
+    .kana .pair { font-size: 1.3rem; gap: .2rem; }
+    #combo .kana .pair { font-size: 1.15rem; flex-direction: column; align-items: center; gap: 0; }
+    .kana .roma { font-size: .75rem; }
+    .kana-list { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+    .kana-jump { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1rem; padding: 2px 1rem; scrollbar-width: none; }
+}
+
+/* ---------- hangul chart (builds on the kana chart) ---------- */
+.back-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; margin-bottom: .35rem; }
+.back-link:hover { color: var(--ink); }
+.kana-sec h2 [lang="ko"] { font-family: "Noto Sans KR", sans-serif; font-weight: 500; color: var(--muted); margin-left: .25rem; }
+.kana-sec h3.sub { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 1rem 0 .5rem; }
+.kana-sec h3.sub:first-of-type { margin-top: .2rem; }
+.kana-sec h3.sub small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.hangul-page [lang="ko"] { font-family: "Noto Sans KR", sans-serif; }
+.hangul-page .kana .pair { font-family: "Noto Sans KR", sans-serif; font-weight: 500; }
+.hangul-page .glyph { color: var(--glyph, var(--ink)); }
+.jamo-list { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.jamo-list .kana .pair { font-size: 2rem; }
+.kana .name { font-size: .8rem; color: var(--muted); }
+.hangul-grid { min-width: 560px; }
+.hangul-grid thead th { line-height: 1.15; font-weight: 500; }
+.jamo-h { display: block; font-size: 1.15rem; color: var(--ink); font-weight: 500; }
+.hangul-grid tbody th .jamo-h { font-size: 1.2rem; }
+.hangul-grid .kana .pair { font-size: 1.5rem; }
+.kana-sheet.no-glyph .glyph { visibility: hidden; }
+.kana-sheet .kana:is(:hover, :focus-visible, .peek) .glyph { visibility: visible; }
+.batchim { display: grid; gap: .5rem; }
+.batchim-row { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); align-items: center; gap: .6rem; }
+.batchim-sound { text-align: center; font-size: 1.05rem; }
+.batchim-row ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin: 0; }
+.batchim .kana .pair { font-size: 1.6rem; }
+
+/* ---------- reference hub ---------- */
+.ref-page { max-width: 760px; }
+.ref-cards { display: grid; gap: 1rem; margin: 0; }
+.ref-card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.25rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; box-shadow: var(--lift); padding: 1.4rem 1.5rem; color: var(--ink); text-decoration: none; transition: border-color .15s; }
+.ref-card:hover { border-color: var(--ink); color: var(--ink); }
+.ref-sample { display: grid; grid-template-columns: repeat(3, minmax(2.1rem, auto)); gap: 2px .3rem; font-family: var(--head); font-weight: 700; font-size: 1.45rem; line-height: 1.35; text-align: center; color: var(--ink); }
+.ref-sample:lang(ko) { font-family: "Noto Sans KR", sans-serif; font-weight: 500; }
+.ref-sample span:nth-child(n+4) { color: var(--c); }
+.ref-text { display: grid; gap: .3rem; }
+.ref-title { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; font-size: 1.15rem; }
+.ref-title small { color: var(--muted); font-size: .95rem; font-family: var(--cjk); }
+.ref-title small:lang(ko) { font-family: "Noto Sans KR", sans-serif; }
+.ref-sum { color: var(--muted); }
+.ref-go { font-size: 1.3rem; color: var(--muted); }
+.ref-card:hover .ref-go { color: var(--ink); }
+
+@media (max-width: 767.98px) {
+    .jamo-list { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+    .jamo-list .kana .pair { font-size: 1.6rem; }
+    .hangul-grid .kana .pair { font-size: 1.2rem; }
+    .hangul-grid .kana .roma { font-size: .7rem; }
+    .batchim-row { grid-template-columns: 2.4rem minmax(0, 1fr); }
+    .batchim-row ul { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+    .ref-card { grid-template-columns: minmax(0, 1fr) auto; padding: 1.25rem 1rem; gap: .9rem; }
+    .ref-sample { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(2rem, auto)); justify-content: start; }
+    .ref-go { grid-column: 2; grid-row: 2; }
+}
+
+/* ---------- zhuyin & pinyin chart (builds on the hangul chart) ---------- */
+.zhuyin-page [lang="zh-TW"], .zhuyin-page .kana .pair, .kana-sec h2 [lang="zh-TW"] { font-family: "Noto Sans TC", sans-serif; }
+.kana-sec h2 [lang="zh-TW"] { font-weight: 500; color: var(--muted); margin-left: .25rem; }
+.zhuyin-page h2.sec span[lang="zh-TW"] { color: var(--glyph, var(--muted)); }
+.zhuyin-page h1 small { font-family: "Noto Sans TC", sans-serif; }
+.zhuyin-grid .kana .pair { font-size: 1.15rem; letter-spacing: -.02em; white-space: nowrap; }
+.zhuyin-grid .kana { gap: .05rem; padding: .45rem .15rem .4rem; }
+.kana .han { font-size: .85rem; color: var(--ink); }
+.zhuyin-grid .kana .han { font-size: .8rem; color: var(--muted); }
+.kana-sheet.no-han .han { visibility: hidden; }
+.kana-sheet .kana:is(:hover, :focus-visible, .peek) .han { visibility: visible; }
+.tone-list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.tone-list .kana { padding: .7rem .4rem .6rem; }
+.tone-list .kana .pair { font-size: 1.7rem; }
+.tone-n { font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.tone-mark { font-size: 1.1rem; color: var(--glyph); text-transform: none; }
+.tone-how { font-size: .78rem; color: var(--muted); }
+.rule-list { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.rule-list [lang="zh-TW"] { color: var(--glyph); }
+.ref-sample:lang(zh-TW) { font-family: "Noto Sans TC", sans-serif; font-weight: 500; }
+.ref-title small:lang(zh-TW) { font-family: "Noto Sans TC", sans-serif; }
+
+@media (max-width: 767.98px) {
+    .zhuyin-grid .kana .pair { font-size: 1rem; }
+    .zhuyin-page .jamo-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tone-list { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+}
+
+/* ---------- jyutping chart ---------- */
+.jyut-page [lang="yue"], .kana-sec h2 [lang="yue"] { font-family: "Noto Sans TC", sans-serif; }
+.kana-sec h2 [lang="yue"] { font-weight: 500; color: var(--glyph, var(--muted)); margin-left: .25rem; }
+.jyut-page h1 small { font-family: "Noto Sans TC", sans-serif; }
+.jyut-page .glyph { color: var(--glyph, var(--ink)); }
+.jyut-page .kana .pair { font-family: var(--ui); font-weight: 700; font-size: 1.6rem; letter-spacing: -.01em; }
+.jyut-page .kana .name .roma { font-size: inherit; }
+.jyut-page .ipa { font-size: .78rem; color: var(--muted); }
+.jyut-page .kana-grid tbody th .ipa { display: block; font-weight: 400; }
+.jyut-page .kana-grid tbody th .jamo-h { font-family: var(--ui); font-weight: 700; color: var(--glyph); }
+.jyut-grid { min-width: 620px; }
+.jyut-grid .kana .pair { font-size: 1.15rem; }
+.jyut-grid .kana .name { font-size: .78rem; }
+.jyut-page .tone-list { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.jyut-page .tone-list .kana .pair { font-size: 1.25rem; }
+.contour { width: 56px; height: 56px; margin: .15rem 0; }
+.contour .lvl { stroke: var(--rule); stroke-width: 1; }
+.contour .pitch { fill: none; stroke: var(--glyph, var(--ink)); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.kana-sheet.no-jp :is(.glyph, .roma) { visibility: hidden; }
+.kana-sheet .kana:is(:hover, :focus-visible, .peek) :is(.glyph, .roma) { visibility: visible; }
+.ref-sample:lang(yue) { font-family: "Noto Sans TC", sans-serif; font-weight: 500; }
+.ref-title small:lang(yue) { font-family: "Noto Sans TC", sans-serif; }
+
+@media (max-width: 767.98px) {
+    .jyut-page .jamo-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .jyut-page .kana .pair { font-size: 1.3rem; }
+    .jyut-grid .kana .pair { font-size: 1rem; }
+    .jyut-page .tone-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- thai & rtgs chart (builds on the jyutping chart) ---------- */
+.thai-page [lang="th"], .kana-sec h2 [lang="th"] { font-family: "Noto Sans Thai", sans-serif; }
+.kana-sec h2 [lang="th"] { font-weight: 500; color: var(--glyph, var(--muted)); margin-left: .25rem; }
+.thai-page h1 small { font-family: "Noto Sans Thai", sans-serif; }
+.thai-page .kana .pair[lang="th"] { font-family: "Noto Sans Thai", sans-serif; font-weight: 500; font-size: 2.1rem; line-height: 1.3; }
+.thai-page .kana-list li.old .kana { opacity: .55; border-style: dashed; }
+.thai-letters { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.thai-letters .kana .ipa { font-size: .72rem; }
+.thai-letters .kana .name { line-height: 1.3; text-align: center; }
+.thai-letters .kana .name .roma { display: block; font-size: .72rem; color: var(--muted); }
+.vowel-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
+.thai-vowels th:first-child { width: 5rem; }
+.thai-vowels .kana .pair[lang="th"] { font-size: 1.6rem; }
+.thai-page .tone-list.thai-tones { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.thai-tones .kana .pair[lang="th"] { font-size: 1.6rem; }
+.tone-n { text-transform: uppercase; }
+.tone-rules { width: 100%; min-width: 620px; border-collapse: separate; border-spacing: 4px; text-align: center; table-layout: fixed; }
+.tone-rules thead th { font-size: .9rem; font-weight: 700; padding: .45rem .2rem; border-radius: 10px; }
+.tone-rules thead th:first-child { width: 6.5rem; background: none; }
+.tone-rules thead th small { display: block; font-size: 1.1rem; line-height: 1.2; }
+.tone-rules thead th.h-mid { background: #EEF0F4; }
+.tone-rules thead th.h-low { background: #E3ECF8; color: #234B85; }
+.tone-rules thead th.h-falling { background: #F8E7E3; color: #8E3322; }
+.tone-rules thead th.h-high { background: #FFF2D6; color: #7A5300; }
+.tone-rules thead th.h-rising { background: #E3F2EA; color: #1F5E43; }
+.tone-rules tbody th { text-align: left; font-size: .9rem; padding-right: .4rem; white-space: nowrap; }
+.tone-rules td { border-radius: 10px; padding: .4rem .25rem; vertical-align: top; border: 1px solid var(--rule); }
+.tone-rules td.none { color: var(--muted); vertical-align: middle; background: repeating-linear-gradient(135deg, transparent 0 6px, #EEF0F4 6px 7px); }
+.tone-rules td.t-mid { background: #F6F7F9; }
+.tone-rules td.t-low { background: #F1F5FB; }
+.tone-rules td.t-falling { background: #FBF3F1; }
+.tone-rules td.t-high { background: #FFF9EC; }
+.tone-rules td.t-rising { background: #F1F8F4; }
+.rule-chip { display: flex; flex-direction: column; align-items: center; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: .25rem .3rem; margin: .2rem 0; line-height: 1.2; }
+.rule-chip b { font-size: .9rem; }
+.rule-chip small { font-size: .72rem; color: var(--muted); }
+.rule-chip .chip-mark { font-size: 1.9rem; line-height: 1.2; color: var(--glyph); font-family: "Noto Sans Thai", sans-serif; }
+.rule-chip .rp { font-size: .78rem; font-weight: 700; }
+.cluster-grid { min-width: 420px; }
+.cluster-grid th:first-child { width: 3rem; }
+.cluster-grid .kana .pair[lang="th"] { font-size: 1.5rem; }
+.cluster-grid .kana > .roma { font-size: 1rem; font-weight: 700; color: var(--ink); }
+.cluster-grid .kana .name { font-size: .8rem; color: var(--muted); text-align: center; line-height: 1.35; }
+.cluster-grid .kana .name [lang="th"] { color: var(--ink); }
+.cluster-grid .kana .name .roma { font-weight: 700; color: var(--ink); }
+.kana-sheet.no-glyph .glyph { visibility: hidden; }
+.kana-sheet .kana:is(:hover, :focus-visible, .peek) .glyph { visibility: visible; }
+.batchim { display: grid; gap: .5rem; }
+.batchim-row { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); align-items: center; gap: .6rem; }
+.batchim-sound { text-align: center; font-size: 1.05rem; }
+.batchim-row ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin: 0; }
+.batchim .kana .pair { font-size: 1.6rem; }
+
+/* ---------- reference hub ---------- */
+.ref-page { max-width: 760px; }
+.ref-cards { display: grid; gap: 1rem; margin: 0; }
+.ref-card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.25rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; box-shadow: var(--lift); padding: 1.4rem 1.5rem; color: var(--ink); text-decoration: none; transition: border-color .15s; }
+.ref-card:hover { border-color: var(--ink); color: var(--ink); }
+.ref-sample { display: grid; grid-template-columns: repeat(3, minmax(2.1rem, auto)); gap: 2px .3rem; font-family: var(--head); font-weight: 700; font-size: 1.45rem; line-height: 1.35; text-align: center; color: var(--ink); }
+.ref-sample:lang(ko) { font-family: "Noto Sans KR", sans-serif; font-weight: 500; }
+.ref-sample span:nth-child(n+4) { color: var(--c); }
+.ref-text { display: grid; gap: .3rem; }
+.ref-title { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; font-size: 1.15rem; }
+.ref-title small { color: var(--muted); font-size: .95rem; font-family: var(--cjk); }
+.ref-title small:lang(ko) { font-family: "Noto Sans KR", sans-serif; }
+.ref-sum { color: var(--muted); }
+.ref-go { font-size: 1.3rem; color: var(--muted); }
+.ref-card:hover .ref-go { color: var(--ink); }
+
+@media (max-width: 767.98px) {
+    .jamo-list { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+    .jamo-list .kana .pair { font-size: 1.6rem; }
+    .hangul-grid .kana .pair { font-size: 1.2rem; }
+    .hangul-grid .kana .roma { font-size: .7rem; }
+    .batchim-row { grid-template-columns: 2.4rem minmax(0, 1fr); }
+    .batchim-row ul { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+    .ref-card { grid-template-columns: minmax(0, 1fr) auto; padding: 1.25rem 1rem; gap: .9rem; }
+    .ref-sample { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(2rem, auto)); justify-content: start; }
+    .ref-go { grid-column: 2; grid-row: 2; }
+}
+
+/* ---------- zhuyin & pinyin chart (builds on the hangul chart) ---------- */
+.zhuyin-page [lang="zh-TW"], .zhuyin-page .kana .pair, .kana-sec h2 [lang="zh-TW"] { font-family: "Noto Sans TC", sans-serif; }
+.kana-sec h2 [lang="zh-TW"] { font-weight: 500; color: var(--muted); margin-left: .25rem; }
+.zhuyin-page h2.sec span[lang="zh-TW"] { color: var(--glyph, var(--muted)); }
+.zhuyin-page h1 small { font-family: "Noto Sans TC", sans-serif; }
+.zhuyin-grid .kana .pair { font-size: 1.15rem; letter-spacing: -.02em; white-space: nowrap; }
+.zhuyin-grid .kana { gap: .05rem; padding: .45rem .15rem .4rem; }
+.kana .han { font-size: .85rem; color: var(--ink); }
+.zhuyin-grid .kana .han { font-size: .8rem; color: var(--muted); }
+.kana-sheet.no-han .han { visibility: hidden; }
+.kana-sheet .kana:is(:hover, :focus-visible, .peek) .han { visibility: visible; }
+.tone-list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.tone-list .kana { padding: .7rem .4rem .6rem; }
+.tone-list .kana .pair { font-size: 1.7rem; }
+.tone-n { font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.tone-mark { font-size: 1.1rem; color: var(--glyph); text-transform: none; }
+.tone-how { font-size: .78rem; color: var(--muted); }
+.rule-list { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.rule-list [lang="zh-TW"] { color: var(--glyph); }
+.ref-sample:lang(zh-TW) { font-family: "Noto Sans TC", sans-serif; font-weight: 500; }
+.ref-title small:lang(zh-TW) { font-family: "Noto Sans TC", sans-serif; }
+
+@media (max-width: 767.98px) {
+    .zhuyin-grid .kana .pair { font-size: 1rem; }
+    .zhuyin-page .jamo-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tone-list { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+}
+
+/* ---------- jyutping chart ---------- */
+.jyut-page [lang="yue"], .kana-sec h2 [lang="yue"] { font-family: "Noto Sans TC", sans-serif; }
+.kana-sec h2 [lang="yue"] { font-weight: 500; color: var(--glyph, var(--muted)); margin-left: .25rem; }
+.jyut-page h1 small { font-family: "Noto Sans TC", sans-serif; }
+.jyut-page .glyph { color: var(--glyph, var(--ink)); }
+.jyut-page .kana .pair { font-family: var(--ui); font-weight: 700; font-size: 1.6rem; letter-spacing: -.01em; }
+.jyut-page .kana .name .roma { font-size: inherit; }
+.jyut-page .ipa { font-size: .78rem; color: var(--muted); }
+.jyut-page .kana-grid tbody th .ipa { display: block; font-weight: 400; }
+.jyut-page .kana-grid tbody th .jamo-h { font-family: var(--ui); font-weight: 700; color: var(--glyph); }
+.jyut-grid { min-width: 620px; }
+.jyut-grid .kana .pair { font-size: 1.15rem; }
+.jyut-grid .kana .name { font-size: .78rem; }
+.jyut-page .tone-list { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.jyut-page .tone-list .kana .pair { font-size: 1.25rem; }
+.contour { width: 56px; height: 56px; margin: .15rem 0; }
+.contour .lvl { stroke: var(--rule); stroke-width: 1; }
+.contour .pitch { fill: none; stroke: var(--glyph, var(--ink)); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.kana-sheet.no-jp :is(.glyph, .roma) { visibility: hidden; }
+.kana-sheet .kana:is(:hover, :focus-visible, .peek) :is(.glyph, .roma) { visibility: visible; }
+.ref-sample:lang(yue) { font-family: "Noto Sans TC", sans-serif; font-weight: 500; }
+.ref-title small:lang(yue) { font-family: "Noto Sans TC", sans-serif; }
+
+@media (max-width: 767.98px) {
+    .jyut-page .jamo-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .jyut-page .kana .pair { font-size: 1.3rem; }
+    .jyut-grid .kana .pair { font-size: 1rem; }
+    .jyut-page .tone-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- thai & rtgs chart (builds on the jyutping chart) ---------- */
+.thai-page [lang="th"], .kana-sec h2 [lang="th"] { font-family: "Noto Sans Thai", sans-serif; }
+.kana-sec h2 [lang="th"] { font-weight: 500; color: var(--glyph, var(--muted)); margin-left: .25rem; }
+.thai-page h1 small { font-family: "Noto Sans Thai", sans-serif; }
+.thai-page .kana .pair[lang="th"] { font-family: "Noto Sans Thai", sans-serif; font-weight: 500; font-size: 2.1rem; line-height: 1.3; }
+.thai-page .kana-list li.old .kana { opacity: .55; border-style: dashed; }
+.thai-letters { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.thai-letters .kana .ipa { font-size: .72rem; }
+.thai-letters .kana .name { line-height: 1.3; text-align: center; }
+.thai-letters .kana .name .roma { display: block; font-size: .72rem; color: var(--muted); }
+.vowel-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
+.thai-vowels th:first-child { width: 5rem; }
+.thai-vowels .kana .pair[lang="th"] { font-size: 1.6rem; }
+.thai-page .tone-list.thai-tones { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.thai-tones .kana .pair[lang="th"] { font-size: 1.6rem; }
+.tone-n { text-transform: uppercase; }
+.tone-rules { width: 100%; min-width: 640px; border-collapse: separate; border-spacing: 4px; text-align: center; }
+.tone-rules thead th { font-size: .85rem; color: var(--ink); font-weight: 700; vertical-align: bottom; padding: 0 .2rem .2rem; }
+.tone-rules thead th [lang="th"] { display: block; font-size: 2.2rem; font-weight: 500; line-height: 1.25; color: var(--glyph); }
+.tone-rules thead th small { display: block; font-weight: 400; color: var(--muted); font-size: .75rem; }
+.tone-rules tbody th { text-align: left; font-size: .9rem; padding-right: .4rem; white-space: nowrap; }
+.tone-rules td { border-radius: 10px; padding: .55rem .25rem; font-weight: 700; font-size: .9rem; background: var(--paper); border: 1px solid var(--rule); }
+.tone-rules td.none { color: var(--muted); font-weight: 400; background: repeating-linear-gradient(135deg, transparent 0 6px, #EEF0F4 6px 7px); }
+.tone-rules td.t-mid { background: #EEF0F4; }
+.tone-rules td.t-low { background: #E3ECF8; color: #234B85; }
+.tone-rules td.t-falling { background: #F8E7E3; color: #8E3322; }
+.tone-rules td.t-high { background: #FFF2D6; color: #7A5300; }
+.tone-rules td.t-rising { background: #E3F2EA; color: #1F5E43; }
+.kana-sheet.no-glyph .glyph { visibility: hidden; }
+
+@media (max-width: 767.98px) {
+    .thai-letters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vowel-cols { grid-template-columns: 1fr; }
+    .vowel-cols .thai-vowels + .thai-vowels thead { display: none; }
+    .thai-page .kana .pair[lang="th"] { font-size: 1.8rem; }
+    .thai-page .tone-list.thai-tones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .thai-page .jamo-list:not(.thai-letters) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.thai-letters .kana .rtgs { display: flex; align-items: baseline; gap: .35rem; font-size: 1.05rem; font-weight: 700; color: var(--ink); letter-spacing: 0; }
+.thai-letters .kana .rtgs .sep { color: var(--rule); font-weight: 400; }
+.thai-letters .kana .rtgs .no-final { color: var(--muted); font-weight: 400; }
+.thai-letters .kana .rtgs-ipa { display: flex; align-items: baseline; gap: .3rem; font-size: .8rem; color: var(--muted); }
+.thai-letters .kana .rtgs-ipa .sep { color: var(--rule); }
+.thai-letters .kana .rtgs-ipa .no-final { color: var(--muted); }
+/* Noto Sans stacks a tone mark above a macron (ā̀); the UI font cannot */
+.thai-page .kana .roma, .thai-page .rp, .thai-page .tone-mark, .thai-page .ipa, .thai-page .rule-list b { font-family: "Noto Sans", var(--ui); font-style: normal; }
+.thai-page .rp { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.thai-page .tone-rp { font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+.thai-vowels .kana .roma { font-size: 1rem; font-weight: 700; color: var(--ink); }
+#rtgs h3.sub { margin-top: 1.25rem; }
+
+/* vowels with final consonants */
+.vf-table { width: 100%; min-width: 520px; border-collapse: separate; border-spacing: 0 4px; }
+.vf-table thead th { font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 0 .5rem .2rem; text-align: left; }
+.vf-table tbody th, .vf-table td { padding: .2rem .5rem; vertical-align: middle; background: var(--paper); }
+.vf-table tbody th { width: 4.5rem; border-radius: 10px 0 0 10px; font-size: 1.05rem; }
+.vf-table tbody td:last-child { border-radius: 0 10px 10px 0; width: 46%; padding: 4px; }
+.vf-table tr.changes th, .vf-table tr.changes td { background: #FFF6E0; }
+.vf-form { font-family: "Noto Sans Thai", sans-serif; font-size: 1.7rem; line-height: 1.5; color: var(--muted); width: 5.5rem; }
+.vf-closed { color: var(--glyph); font-weight: 500; }
+.vf-arrow { color: var(--muted); width: 1.5rem; text-align: center; }
+.vf-table .kana.vf-ex { flex-direction: row; justify-content: flex-start; gap: .6rem; padding: .3rem .7rem; background: var(--sheet); }
+.thai-page .vf-table .kana .pair[lang="th"] { font-size: 1.3rem; }
+.vf-ex .roma { font-size: 1rem; font-weight: 700; color: var(--ink); }
+.vf-mean { font-size: .85rem; color: var(--muted); margin-left: auto; }
+.vf-when { display: block; font-size: .72rem; color: var(--muted); font-family: "Noto Sans Thai", var(--ui); white-space: nowrap; }

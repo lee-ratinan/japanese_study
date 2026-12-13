@@ -13,7 +13,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+TC:wght@400;500&family=Noto+Sans+Thai:wght@400;500&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="<?= base_url("css/study.css") ?>?v=8" rel="stylesheet">
+    <?= $this->renderSection('head') ?>
+    <link href="<?= base_url("css/study.css") ?>?v=27" rel="stylesheet">
 </head>
 <body class="<?= trim($this->renderSection('bodyClass')) ?>">
 <?php if (session('user_id')):
@@ -25,6 +26,7 @@
         str_starts_with($path, '/grammar')   => 'grammar',
         str_starts_with($path, '/quiz')      => 'quiz',
         $path === '/ranks'                   => 'ranks',
+        in_array($path, ['/reference', '/kana', '/hangul', '/zhuyin', '/jyutping', '/thai'], true) => 'ref',
         default                              => '',
     };
     $cur = fn (string $s) => $section === $s ? ' aria-current="page"' : '';
@@ -43,6 +45,7 @@
             <a href="<?= base_url('/') ?>"<?= $cur('home') ?>>Home</a>
             <a href="<?= base_url('words') ?>"<?= $cur('words') ?>>My words</a>
             <a href="<?= base_url('grammar') ?>"<?= $cur('grammar') ?>>Grammar</a>
+            <a href="<?= base_url('reference') ?>"<?= $cur('ref') ?>>Reference</a>
             <a href="<?= base_url('quiz') ?>"<?= $cur('quiz') ?>>Quiz</a>
             <a href="<?= base_url('ranks') ?>"<?= $cur('ranks') ?>>Ranks</a>
             <a class="btn btn-primary" href="<?= base_url('words/new') ?>"<?= $cur('add') ?>><i class="bi bi-plus-lg" aria-hidden="true"></i> Add word</a>
@@ -53,6 +56,7 @@
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item<?= $path === '/profile' ? ' active' : '' ?>" href="<?= base_url('profile') ?>"><i class="bi bi-person-circle"></i> Profile</a></li>
                     <li><a class="dropdown-item<?= $section === 'ranks' ? ' active' : '' ?>" href="<?= base_url('ranks') ?>"><i class="bi bi-trophy"></i> Ranks</a></li>
+                    <li><a class="dropdown-item<?= $section === 'ref' ? ' active' : '' ?>" href="<?= base_url('reference') ?>"><i class="bi bi-grid-3x3"></i> Reference</a></li>
                     <li><a class="dropdown-item<?= $path === '/password' ? ' active' : '' ?>" href="<?= base_url('password') ?>"><i class="bi bi-key"></i> Change password</a></li>
                     <li>
                         <form method="post" action="<?= base_url('logout') ?>"><?= csrf_field() ?>
