@@ -201,6 +201,38 @@ h2.sec { font-size: 1.15rem; font-weight: 700; margin: 0 0 .9rem; }
 .chip .hw { font-size: 1.15rem; }
 .chip .m { color: var(--muted); font-size: .95rem; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* ---------- leaderboard ---------- */
+.board-wrap { max-width: 720px; }
+.board { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; box-shadow: var(--lift); padding: 1.6rem 1.75rem 1.25rem; }
+.board-title { display: flex; align-items: center; gap: .7rem; margin-bottom: .6rem; }
+.board-title h2 { font-size: 1.15rem; font-weight: 700; margin: 0; }
+.board-title small { color: var(--muted); font-size: .95rem; font-weight: 400; }
+.board-title .total { margin-left: auto; color: var(--muted); font-size: .95rem; }
+.rank-row { display: grid; grid-template-columns: 2rem auto minmax(0, 1fr) auto; gap: .35rem .85rem; align-items: center; padding: .9rem 0; border-top: 1px solid var(--rule); }
+.rank-row .pos { font-weight: 700; font-size: 1.15rem; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.rank-row.r1 .pos { color: var(--brand-deep); }
+.rank-row .avatar { width: 36px; min-width: 36px; }
+.rank-row.r1 .avatar { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--brand); }
+.rank-row .who b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-row .who > span { color: var(--muted); font-size: .9rem; }
+.rank-row .who .climb { color: var(--due); font-weight: 700; }
+.rank-row .you { font-size: .75rem; font-weight: 700; color: var(--ink); background: var(--brand); padding: .05rem .45rem; border-radius: 999px; vertical-align: .1em; margin-left: .2rem; }
+.rank-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+.rank-row .num b { font-size: 1.35rem; line-height: 1; display: block; }
+.rank-row .num span { color: var(--muted); font-size: .85rem; }
+.rank-row .track-row { grid-column: 3 / 5; display: flex; }
+.rank-row.me { background: #FFF6EE; margin: 0 -1.75rem; padding-left: 1.75rem; padding-right: 1.75rem; box-shadow: inset 3px 0 0 var(--brand); }
+.rank-row.open .who b { color: var(--muted); font-weight: 500; }
+.rank-row.open .avatar { background: var(--paper); color: var(--muted); border: 1px dashed #B6BDCB; }
+.strength .rest, .legend .strength.rest { opacity: .55; }
+.rank-gap { text-align: center; color: var(--muted); line-height: 1; padding: .3rem 0 .5rem; border-top: 1px solid var(--rule); letter-spacing: .3em; }
+.board-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.1rem; }
+.av-1 { background: #2D4FA0; } .av-2 { background: #8A5A9E; } .av-3 { background: #2E7D5B; }
+.av-4 { background: #C8402F; } .av-5 { background: #138A8A; } .av-6 { background: #B07A00; }
+.rank-line .count b { color: var(--ink); }
+.rank-line .sub { grid-column: 2 / 4; color: var(--muted); font-size: .9rem; margin-top: -.2rem; }
+.rank-line .sub .up { color: var(--due); font-weight: 700; }
+
 /* ---------- word list ---------- */
 .filters { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; margin-bottom: 1rem; }
 .seg { display: inline-flex; background: #E6E9EE; border-radius: 12px; padding: 4px; }
@@ -298,6 +330,10 @@ h2.sec { font-size: 1.15rem; font-weight: 700; margin: 0 0 .9rem; }
     .nav-main > a:not(.btn) { padding: .5rem .55rem; }
 }
 @media (max-width: 767.98px) {
+    .board { padding: 1.25rem 1rem 1rem; border-radius: 16px; }
+    .rank-row { grid-template-columns: 1.6rem auto minmax(0, 1fr) auto; gap: .3rem .7rem; }
+    .rank-row.me { margin: 0 -1rem; padding-left: 1rem; padding-right: 1rem; }
+    .board-title .total { display: none; }
     .top-in { grid-template-columns: auto minmax(0, 1fr) auto; gap: .75rem; padding: .6rem 1rem; }
     .brand span, .nav-main > a, .search kbd { display: none; }
     .nav-main .dropdown { margin-left: 0; }
@@ -327,6 +363,8 @@ h2.sec { font-size: 1.15rem; font-weight: 700; margin: 0 0 .9rem; }
     .pile .flash { animation: deal0 .6s .25s both cubic-bezier(.2, .7, .2, 1); }
     @keyframes deal2 { from { opacity: 0; transform: translate(60px, -30px) rotate(9deg); } }
     @keyframes deal1 { from { opacity: 0; transform: translate(50px, -40px) rotate(7deg); } }
+    .rank-row .strength { transform-origin: left; animation: grow .6s both cubic-bezier(.2, .7, .2, 1); }
+    @keyframes grow { from { transform: scaleX(0); } }
     @keyframes deal0 { from { opacity: 0; transform: translate(40px, -50px) rotate(5deg); } }
 }
 @media (prefers-reduced-motion: reduce) {

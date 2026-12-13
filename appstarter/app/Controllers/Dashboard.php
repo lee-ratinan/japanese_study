@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\LeaderboardModel;
 use App\Models\ReferenceModel;
 use App\Models\ReviewModel;
 use App\Models\VocabularyModel;
@@ -41,6 +42,7 @@ class Dashboard extends BaseController
             'topMeanings' => $topMeanings,
             'kin'         => array_slice($kin, 0, 4),
             'languages'   => (new ReferenceModel())->languages(),
+            'ranks'       => (new LeaderboardModel())->myRanks($userId),
         ]);
     }
 }

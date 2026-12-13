@@ -13,7 +13,7 @@ if (! function_exists('lang_badge')) {
     /** Small coloured language tag. */
     function lang_badge(string $code): string
     {
-        $short = ['ja' => '日', 'zh-TW' => '華', 'yue' => '粵', 'ko' => '한', 'haw' => '🏝️', 'th' => 'ท'][$code] ?? strtoupper($code);
+        $short = ['ja' => '日', 'zh-TW' => '華', 'yue' => '粵', 'ko' => '한', 'haw' => '🏝️', 'th' => 'ท', 'es' => 'ES', 'id' => 'ID'][$code] ?? strtoupper($code);
 
         return '<span class="lang-badge lang-' . esc($code, 'attr') . '" title="' . esc(lang_name($code), 'attr') . '">' . esc($short) . '</span>';
     }
@@ -109,5 +109,48 @@ if (! function_exists('avatar_url')) {
     function avatar_url(?string $file): ?string
     {
         return $file ? base_url('avatar/' . rawurlencode($file)) : null;
+    }
+}
+
+if (! function_exists('ordinal')) {
+    /** 1st, 2nd, 3rd, 4th, 11th, 21st... */
+    function ordinal(int $n): string
+    {
+        $s = ['th', 'st', 'nd', 'rd'];
+        $v = $n % 100;
+
+        return $n . ($s[($v - 20) % 10] ?? $s[$v] ?? $s[0]);
+    }
+}
+
+if (! function_exists('user_avatar')) {
+    /** Round picture for any user: their photo, or their initial on a colour picked from their id. */
+    function user_avatar(array $user, string $class = 'avatar'): string
+    {
+        $tone = ' av-' . ((int) ($user['user_id'] ?? $user['id'] ?? 0) % 6 + 1);
+        if ($pic = avatar_url($user['avatar'] ?? null)) {
+            return '<span class="' . esc($class, 'attr') . $tone . '" aria-hidden="true"><img src="' . esc($pic, 'attr') . '" alt=""></span>';
+        }
+
+        return '<span class="' . esc($class, 'attr') . $tone . '" aria-hidden="true">' . esc(mb_strtoupper(mb_substr((string) ($user['display_name'] ?? '?'), 0, 1))) . '</span>';
+    }
+}
+
+if (! function_exists('rank_bar')) {
+    /**
+     * Leaderboard bar: the known-well boxes (that count) first, the rest after, faded.
+     * Its length is the user's total words against the longest bar on the board.
+     */
+    function rank_bar(array $boxes, int $total, int $max, int $rankBox, string $label): string
+    {
+        $segs = '';
+        for ($b = count($boxes) - 1; $b >= 0; $b--) {
+            if (! empty($boxes[$b])) {
+                $segs .= '<i class="b' . $b . ($b < $rankBox ? ' rest' : '') . '" style="flex:' . (int) $boxes[$b] . '"></i>';
+            }
+        }
+        $w = $max > 0 ? round($total / $max * 100, 1) : 0;
+
+        return '<span class="strength" role="img" style="width:' . $w . '%" aria-label="' . esc($label, 'attr') . '" title="' . esc($label, 'attr') . '">' . $segs . '</span>';
     }
 }

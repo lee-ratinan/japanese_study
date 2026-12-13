@@ -127,6 +127,31 @@ $maxDay = max(1, max($days));
                 </div>
             </div>
         </section>
+
+        <?php if ($ranks): ?>
+            <section aria-labelledby="h-ranks">
+                <div class="d-flex justify-content-between align-items-baseline">
+                    <h2 class="sec" id="h-ranks">Your ranks</h2>
+                    <a href="<?= base_url('ranks') ?>">Leaderboard</a>
+                </div>
+                <div class="lang-rows">
+                    <?php foreach ($languages as $code => $l): if (empty($ranks[$code])) continue; $r = $ranks[$code]; ?>
+                        <div class="lang-row rank-line">
+                            <?= lang_badge($code) ?>
+                            <a class="name" href="<?= base_url('ranks?lang=' . rawurlencode($code)) ?>"><?= esc($l['name_en']) ?><small lang="<?= esc($code, 'attr') ?>"><?= esc($l['native_name']) ?></small></a>
+                            <span class="count"><?php if ($r['rank']): ?><b><?= ordinal($r['rank']) ?></b> of <?= $r['learners'] ?><?php else: ?>Not ranked yet<?php endif ?></span>
+                            <span class="sub">
+                                <?php if (! $r['rank']): ?>
+                                    <span class="up">Get a word to level <?= \App\Models\LeaderboardModel::RANK_BOX ?> to join</span>
+                                <?php else: ?>
+                                    <?= $plural($r['score'], 'word', 'words') ?> known well<?php if ($r['target']): ?> · <span class="up"><?= $r['need'] ?> more to reach <?= ordinal($r['target']) ?></span><?php else: ?> · top of the board<?php endif ?>
+                                <?php endif ?>
+                            </span>
+                        </div>
+                    <?php endforeach ?>
+                </div>
+            </section>
+        <?php endif ?>
     </div>
 
     <?php if ($recent): ?>

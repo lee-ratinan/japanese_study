@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Leaderboard · Benkyō (mockup)</title>
+    <meta name="claude:search" content="A design mockup of a language-learning leaderboard. Pick a language to see the top five learners ranked by words known well (level 4 and above), each with a bar whose green part is the score and whose faded rest shows words still being learned. Switch between all time and this month. A Home section previews your rank in each language. Like a game high-score table or ranking page.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+TC:wght@400;500&family=Noto+Sans+Thai:wght@400;500&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- the app's real stylesheet, so the mockup matches the live look -->
+    <link href="../appstarter/public/css/study.css" rel="stylesheet">
+    <style>
+        /* ---------- leaderboard (new; would move into study.css) ---------- */
+        html { scroll-padding-top: 80px; }
+        .board-wrap { max-width: 720px; }
+        .board-head { margin-bottom: 1.5rem; }
+        .board-filters { display: flex; flex-direction: column; gap: .9rem; margin-bottom: 1.5rem; }
+        .langs button { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: .3rem .8rem .3rem .35rem; color: var(--ink); white-space: nowrap; font-weight: 500; }
+        .langs button:hover { border-color: var(--ink); }
+        .langs button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+        .langs .lang-badge { width: 24px; min-width: 24px; height: 24px; border-radius: 50%; font-size: .75rem; padding: 0; }
+        .seg button { padding: .45rem .95rem; border-radius: 9px; font-weight: 500; color: var(--muted); border: 0; background: none; white-space: nowrap; }
+        .seg button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px rgba(24, 34, 58, .15); }
+
+        .board { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; box-shadow: var(--lift); padding: 1.6rem 1.75rem 1.25rem; }
+        .board-title { display: flex; align-items: center; gap: .7rem; margin-bottom: .6rem; }
+        .board-title h2 { font-size: 1.15rem; font-weight: 700; margin: 0; }
+        .board-title small { color: var(--muted); font-size: .95rem; font-weight: 400; }
+        .board-title .total { margin-left: auto; color: var(--muted); font-size: .95rem; }
+
+        .rank-row { display: grid; grid-template-columns: 2rem auto 1fr auto; gap: .35rem .85rem; align-items: center; padding: .9rem 0; border-top: 1px solid var(--rule); }
+        .rank-row .pos { font-weight: 700; font-size: 1.15rem; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+        .rank-row.r1 .pos { color: var(--brand-deep); }
+        .rank-row .who { min-width: 0; }
+        .rank-row .who b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rank-row .who span { color: var(--muted); font-size: .9rem; }
+        .rank-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .rank-row .num b { font-size: 1.35rem; line-height: 1; display: block; }
+        .rank-row .num span { color: var(--muted); font-size: .85rem; }
+        .rank-row .track-row { grid-column: 3 / 5; display: flex; }
+        .rank-row .strength { transition: width .5s cubic-bezier(.2, .7, .2, 1); }
+        .rank-row.me { background: #FFF6EE; margin: 0 -1.75rem; padding-left: 1.75rem; padding-right: 1.75rem; box-shadow: inset 3px 0 0 var(--brand); }
+        .rank-row.me .who b::after { content: "You"; margin-left: .45rem; font-size: .75rem; font-weight: 700; color: var(--ink); background: var(--brand); padding: .05rem .45rem; border-radius: 999px; vertical-align: .1em; }
+        .rank-row.open .who b { color: var(--muted); font-weight: 500; }
+        .rank-row.open .avatar { background: var(--paper); color: var(--muted); border: 1px dashed #B6BDCB; }
+
+        .av-1 { background: #2D4FA0; } .av-2 { background: #8A5A9E; } .av-3 { background: #2E7D5B; }
+        .av-4 { background: #C8402F; } .av-5 { background: #138A8A; } .av-6 { background: #B07A00; }
+        .r1 .avatar { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--brand); }
+
+        .rank-row .avatar { flex: none; width: 36px; min-width: 36px; }
+        .rank-gap { text-align: center; color: var(--muted); line-height: 1; padding: .3rem 0 .5rem; border-top: 1px solid var(--rule); letter-spacing: .3em; }
+        .rank-row .who .climb { color: var(--due); font-weight: 700; }
+        /* only level 4+ counts: those segments come first, the rest trail after, faded */
+        .rank-row .strength .rest { opacity: .55; }
+        .board-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.1rem; }
+
+        .home-peek { margin-top: 2.5rem; }
+        .peek-label { color: var(--muted); font-size: .9rem; margin-bottom: .6rem; }
+        .peek { max-width: 440px; background: var(--paper); border: 1px dashed #B6BDCB; border-radius: 16px; padding: 1.1rem 1.25rem; }
+        .peek .lang-row .name { background: none; border: 0; padding: 0; text-align: left; }
+        .peek .lang-row .name:hover { color: var(--brand-deep); }
+        .peek .lang-row .count b { color: var(--ink); }
+        .peek .lang-row .sub { grid-column: 2 / 4; color: var(--muted); font-size: .9rem; margin-top: -.2rem; }
+        .peek .lang-row .sub .up { color: var(--due); font-weight: 700; }
+        .note { margin-top: 2.5rem; border: 1px dashed #B6BDCB; border-radius: 14px; padding: 1rem 1.25rem; color: var(--muted); font-size: .92rem; }
+        .note b { color: var(--ink); }
+
+        @media (max-width: 767.98px) {
+            .board { padding: 1.25rem 1rem 1rem; border-radius: 16px; }
+            .rank-row { grid-template-columns: 1.6rem auto 1fr auto; gap: .3rem .7rem; }
+            .rank-row.me { margin: 0 -1rem; padding-left: 1rem; padding-right: 1rem; }
+            .board-title .total { display: none; }
+            .seg { align-self: flex-start; }
+        }
+        @media (prefers-reduced-motion: reduce) { .rank-row .strength { transition: none; } }
+    </style>
+</head>
+<body>
+<header class="top">
+    <div class="top-in">
+        <a class="brand" href="#"><span class="lang-badge lang-ja" style="width:30px;height:30px">勉</span><span>Benkyō</span></a>
+        <form class="search" role="search" onsubmit="return false">
+            <label class="visually-hidden" for="nav-q">Look up a word</label>
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input id="nav-q" type="search" placeholder="Look up 食べて, taberu or “eat”" autocomplete="off">
+            <kbd aria-hidden="true">/</kbd>
+        </form>
+        <nav class="nav-main" aria-label="Main">
+            <a href="#">Home</a>
+            <a href="#">My words</a>
+            <a href="#">Grammar</a>
+            <a href="#">Quiz</a>
+            <a href="#" aria-current="page">Ranks</a>
+            <a class="btn btn-primary" href="#"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add word</a>
+            <div class="dropdown">
+                <button class="avatar av-4 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account: Natty">N</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li class="dropdown-item-text"><strong>Natty</strong><br><span class="text-quiet small">@natty</span></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-person-circle"></i> Profile</a></li>
+                    <li><a class="dropdown-item active" href="#board"><i class="bi bi-trophy"></i> Ranks</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-key"></i> Change password</a></li>
+                    <li><button class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Log out</button></li>
+                </ul>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    <div class="board-wrap">
+        <div class="board-head">
+            <h1 class="mb-1">Leaderboard</h1>
+            <p class="lede">The five people who have learned the most words in each language.</p>
+        </div>
+
+        <div class="board-filters">
+            <div class="langs" id="langs" role="group" aria-label="Language"></div>
+            <div class="seg" role="group" aria-label="Period">
+                <button type="button" data-period="all" aria-pressed="true">All time</button>
+                <button type="button" data-period="month" aria-pressed="false">This month</button>
+            </div>
+        </div>
+
+        <section class="board strip" id="board" aria-labelledby="board-h">
+            <div class="board-title">
+                <span id="board-badge"></span>
+                <h2 id="board-h"></h2>
+                <span class="total" id="board-total"></span>
+            </div>
+            <ol class="list-unstyled m-0" id="rows"></ol>
+            <div id="you"></div>
+            <div class="board-foot">
+                <div class="legend m-0" aria-hidden="true"><span class="strength" style="width:40px"><i class="b5" style="flex:1"></i><i class="b4" style="flex:1"></i></span><span>Level 4–5, counts</span><span class="strength ms-2" style="width:56px;opacity:.55"><i class="b3" style="flex:1"></i><i class="b2" style="flex:1"></i><i class="b1" style="flex:1"></i><i class="b0" style="flex:1"></i></span><span>Still learning</span></div>
+                <a class="btn btn-outline-secondary btn-sm" id="cta" href="#"><i class="bi bi-lightning-charge" aria-hidden="true"></i> Practise to climb</a>
+            </div>
+        </section>
+
+        <section class="home-peek" aria-labelledby="h-ranks">
+            <p class="peek-label">On Home, under “This week”:</p>
+            <div class="peek">
+                <div class="d-flex justify-content-between align-items-baseline">
+                    <h2 class="sec" id="h-ranks">Your ranks</h2>
+                    <a href="#board" id="peek-all">Leaderboard</a>
+                </div>
+                <div class="lang-rows" id="my-ranks"></div>
+                <p class="text-quiet small mt-2 mb-0">Ranked by words at level 4 or above.</p>
+            </div>
+        </section>
+
+        <div class="note">
+            <b>Mockup notes.</b> Ranked by words at level 4 or above (the two greens). Each bar starts with those, so the green
+            lengths compare straight from the left edge; the faded rest is the same strength mix as “Your languages” on Home.
+            If you are outside the top 5, your own place shows under the list. Fewer than 5 learners leaves open spots.
+            Getting here: “Ranks” in the profile-picture menu (every screen size), the “Your ranks” section on Home, and a Ranks
+            link in the desktop top bar. The phone tab bar stays Home, Words, Add, Grammar, Quiz.
+        </div>
+    </div>
+</main>
+
+<nav class="tabs" aria-label="Main">
+    <a href="#"><i class="bi bi-house" aria-hidden="true"></i>Home</a>
+    <a href="#"><i class="bi bi-journal" aria-hidden="true"></i>Words</a>
+    <a href="#" class="add" aria-label="Add word"><span><i class="bi bi-plus-lg" aria-hidden="true"></i></span></a>
+    <a href="#"><i class="bi bi-text-paragraph" aria-hidden="true"></i>Grammar</a>
+    <a href="#"><i class="bi bi-lightning-charge" aria-hidden="true"></i>Quiz</a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ---- sample data. In the app: COUNT(words) per user per language, plus the Leitner box split. ----
+const LANGS = {
+    ja:      { name: 'Japanese',  native: '日本語',  badge: '日' },
+    'zh-TW': { name: 'Mandarin',  native: '華語',    badge: '華' },
+    yue:     { name: 'Cantonese', native: '粵語',    badge: '粵' },
+    ko:      { name: 'Korean',    native: '한국어',  badge: '한' },
+    th:      { name: 'Thai',      native: 'ภาษาไทย', badge: 'ท' },
+    haw:     { name: 'Hawaiian',  native: 'ʻŌlelo Hawaiʻi', badge: '🏝️' },
+    es:      { name: 'Spanish',   native: 'Español', badge: 'ES' },
+    id:      { name: 'Indonesian', native: 'Bahasa Indonesia', badge: 'ID' },
+};
+const ME = 'natty';
+// [username, display name, avatar colour, boxes 0..5]. t = all words, s = score = words at level 4 or 5
+const P = (u, n, c, b) => ({ u, n, c, b, t: b.reduce((a, x) => a + x, 0), s: b[4] + b[5] });
+const RANK_LEVEL = 4;
+const DATA = {
+    all: {
+        ja: { learners: 14, rows: [
+            P('kenji_m', 'Kenji Mori', 1, [40, 52, 88, 120, 140, 172]),
+            P('natty', 'Natty', 4, [61, 70, 95, 101, 88, 97]),
+            P('aiko', 'Aiko S.', 2, [30, 44, 60, 71, 80, 90]),
+            P('ben.w', 'Ben Walker', 3, [55, 60, 48, 40, 30, 22]),
+            P('mai', 'Mai Tran', 5, [20, 31, 40, 37, 30, 25]),
+        ] },
+        'zh-TW': { learners: 9, me: { pos: 8, row: P('natty', 'Natty', 4, [10, 9, 8, 6, 5, 3]) }, rows: [
+            P('weiting', 'Wei-Ting', 3, [22, 40, 66, 80, 95, 120]),
+            P('kenji_m', 'Kenji Mori', 1, [30, 41, 50, 60, 52, 44]),
+            P('lin.c', 'Lin Chen', 2, [28, 30, 45, 40, 33, 27]),
+            P('sophie', 'Sophie Hall', 6, [40, 33, 30, 25, 15, 9]),
+            P('mai', 'Mai Tran', 5, [18, 20, 22, 19, 14, 11]),
+        ] },
+        yue: { learners: 6, rows: [
+            P('natty', 'Natty', 4, [20, 31, 45, 52, 40, 38]),
+            P('kaho', 'Ka Ho Lam', 1, [12, 20, 30, 41, 37, 30]),
+            P('lin.c', 'Lin Chen', 2, [25, 22, 18, 15, 10, 6]),
+            P('ben.w', 'Ben Walker', 3, [14, 12, 10, 8, 3, 1]),
+            P('sophie', 'Sophie Hall', 6, [11, 9, 5, 2, 1, 0]),
+        ] },
+        ko: { learners: 7, me: { pos: 6, row: P('natty', 'Natty', 4, [12, 14, 12, 10, 3, 2]) }, rows: [
+            P('jiwoo', 'Ji-woo Park', 1, [30, 50, 80, 90, 110, 140]),
+            P('aiko', 'Aiko S.', 2, [40, 45, 50, 52, 40, 31]),
+            P('mai', 'Mai Tran', 5, [21, 30, 33, 30, 21, 15]),
+            P('ben.w', 'Ben Walker', 3, [28, 25, 20, 14, 8, 5]),
+            P('sophie', 'Sophie Hall', 6, [20, 14, 11, 9, 6, 2]),
+        ] },
+        th: { learners: 4, rows: [
+            P('natty', 'Natty', 4, [40, 55, 70, 81, 90, 112]),
+            P('ploy', 'Ploy K.', 6, [15, 20, 30, 33, 21, 12]),
+            P('ben.w', 'Ben Walker', 3, [22, 18, 12, 6, 2, 0]),
+            P('mai', 'Mai Tran', 5, [9, 8, 5, 3, 1, 0]),
+        ] },
+        haw: { learners: 2, rows: [
+            P('keoni', 'Keoni A.', 5, [10, 14, 20, 21, 18, 12]),
+            P('natty', 'Natty', 4, [12, 10, 9, 6, 2, 1]),
+        ] },
+        es: { learners: 11, me: { pos: 9, row: P('natty', 'Natty', 4, [8, 6, 4, 2, 1, 1]) }, rows: [
+            P('sophie', 'Sophie Hall', 6, [50, 70, 100, 120, 160, 210]),
+            P('ben.w', 'Ben Walker', 3, [40, 60, 80, 90, 81, 70]),
+            P('lucia', 'Lucía G.', 2, [30, 40, 55, 60, 50, 44]),
+            P('aiko', 'Aiko S.', 2, [44, 50, 40, 30, 20, 11]),
+            P('kenji_m', 'Kenji Mori', 1, [40, 35, 30, 22, 15, 11]),
+        ] },
+        id: { learners: 5, rows: [
+            P('dewi', 'Dewi P.', 1, [20, 30, 41, 50, 60, 64]),
+            P('natty', 'Natty', 4, [30, 33, 35, 30, 22, 18]),
+            P('mai', 'Mai Tran', 5, [22, 20, 18, 14, 8, 4]),
+            P('ben.w', 'Ben Walker', 3, [15, 12, 9, 6, 3, 1]),
+            P('lin.c', 'Lin Chen', 2, [10, 6, 4, 2, 0, 0]),
+        ] },
+    },
+};
+// "This month" = a smaller, reshuffled slice of the same people, enough to show the toggle working
+DATA.month = Object.fromEntries(Object.entries(DATA.all).map(([k, v]) => {
+    const rows = v.rows.map((r, i) => P(r.u, r.n, r.c, r.b.map((x, j) => Math.round(x * (j < 2 ? .5 : .08) * (1 + ((i * 7 + j) % 5) / 4)))))
+    return [k, { learners: v.learners, me: v.me && { pos: v.me.pos - 2, row: P('natty', 'Natty', 4, [6, 4, 2, 1, 0, 0]) }, rows }];
+}));
+
+let lang = 'ja', period = 'all';
+const $ = id => document.getElementById(id);
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const badge = (code, extra = '') => `<span class="lang-badge lang-${code}" ${extra}>${LANGS[code].badge}</span>`;
+const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+
+$('langs').innerHTML = Object.keys(LANGS).map(c =>
+    `<button type="button" data-lang="${c}" aria-pressed="${c === lang}">${badge(c)}${LANGS[c].name}</button>`).join('');
+
+function rowHTML(r, pos, L, max, gapTo5) {
+    const order = [5, 4, 3, 2, 1, 0];
+    const segs = order.map(b => r.b[b] ? `<i class="b${b}${b < RANK_LEVEL ? ' rest' : ''}" style="flex:${r.b[b]}"></i>` : '').join('');
+    const label = `${r.n}: ${r.s} words at level ${RANK_LEVEL} or above, ${r.t} words in all`;
+    const sub = gapTo5 ? `<span class="climb">${gapTo5} more to reach 5th</span>` : `<span>@${esc(r.u)}</span>`;
+    return `<li class="rank-row r${pos}${r.u === ME ? ' me' : ''}">
+        <span class="pos" aria-label="${ord(pos)} place">${pos}</span>
+        <span class="avatar av-${r.c}" aria-hidden="true">${esc(r.n[0])}</span>
+        <span class="who"><b>${esc(r.n)}</b>${sub}</span>
+        <span class="num"><b>${r.s}</b><span>known well</span></span>
+        <span class="track-row"><span class="strength" role="img" aria-label="${esc(label)}" title="${esc(label)}" style="width:0%" data-w="${(r.t / max * 100).toFixed(1)}">${segs}</span></span>
+    </li>`;
+}
+
+function render() {
+    const L = LANGS[lang], d = DATA[period][lang];
+    const rows = [...d.rows].sort((a, b) => b.s - a.s || b.t - a.t).slice(0, 5);
+    const me = d.me;
+    // one scale for every bar on screen, so the green parts line up from the left edge
+    const max = Math.max(1, ...rows.map(r => r.t), me ? me.row.t : 0);
+    $('board').style.setProperty('--c', `var(--l-${lang})`);
+    $('board-badge').innerHTML = badge(lang);
+    $('board-h').innerHTML = `${L.name} <small lang="${lang}">${L.native}</small>`;
+    $('board-total').textContent = plural(d.learners, 'learner', 'learners');
+
+    let html = rows.map((r, i) => rowHTML(r, i + 1, L, max)).join('');
+    for (let i = rows.length; i < 5; i++) {
+        html += `<li class="rank-row open"><span class="pos">${i + 1}</span><span class="avatar" aria-hidden="true"><i class="bi bi-plus"></i></span>
+            <span class="who"><b>Open spot</b><span>Get a ${L.name} word to level ${RANK_LEVEL}</span></span><span class="num"></span></li>`;
+    }
+    $('rows').innerHTML = html;
+
+    // you, outside the top 5: same row, same columns, after a gap
+    const gap = me && rows[4] ? Math.max(1, rows[4].s - me.row.s + 1) : 0;
+    $('you').innerHTML = me ? `<div class="rank-gap" aria-hidden="true">⋯</div>
+        <ol class="list-unstyled m-0" start="${me.pos}">${rowHTML(me.row, me.pos, L, max, gap)}</ol>` : '';
+    $('cta').innerHTML = `<i class="bi bi-lightning-charge" aria-hidden="true"></i> Practise ${L.name}`;
+
+    // grow the bars in, like the home pile deals in
+    requestAnimationFrame(() => requestAnimationFrame(() =>
+        document.querySelectorAll('#rows .strength, #you .strength').forEach(s => s.style.width = s.dataset.w + '%')));
+}
+
+// Home's "Your ranks": your place in every language you study, and how far to the next place
+function renderMyRanks() {
+    const out = [];
+    for (const code of Object.keys(LANGS)) {
+        const d = DATA[period][code];
+        const rows = [...d.rows].sort((a, b) => b.s - a.s || b.t - a.t).slice(0, 5);
+        const i = rows.findIndex(r => r.u === ME);
+        let pos, mine, above;
+        if (i >= 0) { pos = i + 1; mine = rows[i]; above = rows[i - 1]; }
+        else if (d.me) { pos = d.me.pos; mine = d.me.row; above = rows[4]; }
+        else continue;
+        const need = above ? Math.max(1, above.s - mine.s + 1) : 0;
+        const target = i >= 0 ? ord(pos - 1) : '5th';
+        out.push(`<div class="lang-row">
+            ${badge(code)}
+            <button type="button" class="name" data-go="${code}">${LANGS[code].name}<small lang="${code}">${LANGS[code].native}</small></button>
+            <span class="count"><b>${ord(pos)}</b> of ${d.learners}</span>
+            <span class="sub">${plural(mine.s, 'word', 'words')} known well${need ? ` · <span class="up">${need} more to reach ${target}</span>` : ' · top of the board'}</span>
+        </div>`);
+    }
+    $('my-ranks').innerHTML = out.join('') || '<p class="text-quiet">Get a word to level 4 to join a leaderboard.</p>';
+}
+function pickLang(code) {
+    lang = code;
+    document.querySelectorAll('#langs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.lang === code));
+    render();
+}
+$('my-ranks').addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    pickLang(b.dataset.go);
+    $('board').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
+$('langs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    pickLang(b.dataset.lang);
+});
+document.querySelector('.seg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    period = b.dataset.period;
+    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+    renderMyRanks();
+});
+render();
+renderMyRanks();
+</script>
+</body>
+</html>

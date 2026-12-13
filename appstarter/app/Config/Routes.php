@@ -17,6 +17,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('profile', 'Profile::index');
     $routes->post('profile', 'Profile::update');
     $routes->get('avatar/(:segment)', 'Profile::avatar/$1');
+    $routes->get('ranks', 'Leaderboard::index');
 
     $routes->get('words', 'Vocabulary::index');
     $routes->get('words/new', 'Vocabulary::new');
