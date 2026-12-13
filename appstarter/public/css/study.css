@@ -727,7 +727,11 @@ h2.sec { font-size: 1.15rem; font-weight: 700; margin: 0 0 .9rem; }
 .thai-letters .kana .rtgs-ipa .sep { color: var(--rule); }
 .thai-letters .kana .rtgs-ipa .no-final { color: var(--muted); }
 /* Noto Sans stacks a tone mark above a macron (ā̀); the UI font cannot */
-.thai-page .kana .roma, .thai-page .rp, .thai-page .tone-mark, .thai-page .ipa, .thai-page .rule-list b { font-family: "Noto Sans", var(--ui); font-style: normal; }
+/* Thai (RTGS+) and Mandarin (pinyin) readings are set in Noto Sans: Atkinson can't stack their tone marks.
+   Only these two pages load the font (reading_font_link). */
+:is(.thai-page, .zhuyin-page) :is(.roma, .ipa, .rp, .rd, .tone-mark, .jamo-h, .sec small, .kana-note b, .rule-list b, .lede b, .kana-grid th) { font-family: "Noto Sans", var(--ui); }
+.thai-page .kana-grid tbody th .jamo-h { font-family: "Noto Sans", var(--ui); }
+.kana-page .rp { font-style: normal; }
 .thai-page .rp { font-weight: 700; color: var(--ink); white-space: nowrap; }
 .thai-page .tone-rp { font-size: 1.05rem; font-weight: 700; color: var(--ink); }
 .thai-vowels .kana .roma { font-size: 1rem; font-weight: 700; color: var(--ink); }
@@ -748,3 +752,27 @@ h2.sec { font-size: 1.15rem; font-weight: 700; margin: 0 0 .9rem; }
 .vf-ex .roma { font-size: 1rem; font-weight: 700; color: var(--ink); }
 .vf-mean { font-size: .85rem; color: var(--muted); margin-left: auto; }
 .vf-when { display: block; font-size: .72rem; color: var(--muted); font-family: "Noto Sans Thai", var(--ui); white-space: nowrap; }
+
+/* copy vowels */
+.copy-table { width: 100%; min-width: 600px; border-collapse: separate; border-spacing: 3px; text-align: center; }
+.copy-table thead th { font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: .15rem; }
+.copy-table thead tr:first-child th { font-size: .85rem; border-radius: 8px; }
+.copy-table tbody th { font-family: "Noto Sans", var(--ui); font-size: 1.1rem; color: var(--muted); width: 2.2rem; }
+.copy-table td { padding: 0; border-radius: 8px; }
+.copy-v { width: 100%; min-height: 2.75rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet);
+    font-family: "Noto Sans", var(--ui); font-size: 1.45rem; line-height: 1; color: var(--ink); cursor: copy; transition: transform .1s; }
+.copy-v:hover { background: var(--paper); }
+.copy-v:active { transform: scale(.95); }
+.copy-v:focus-visible { outline: 2px solid var(--l-th); outline-offset: 1px; }
+.copy-table .copy-v.copied, .copy-table .copy-v.copied:hover { background: var(--l-th); border-color: var(--l-th); color: #fff; }
+.copy-table thead th.h-mid { background: #EEF0F4; color: var(--ink); }
+.copy-table thead th.h-low { background: #E3ECF8; color: #234B85; }
+.copy-table thead th.h-falling { background: #F8E7E3; color: #8E3322; }
+.copy-table thead th.h-high { background: #FFF2D6; color: #7A5300; }
+.copy-table thead th.h-rising { background: #E3F2EA; color: #1F5E43; }
+.copy-table td.t-low .copy-v { color: #234B85; }
+.copy-table td.t-falling .copy-v { color: #8E3322; }
+.copy-table td.t-high .copy-v { color: #7A5300; }
+.copy-table td.t-rising .copy-v { color: #1F5E43; }
+.copy-table td .copy-v.copied { color: #fff; }
+#copy-status { font-family: "Noto Sans", var(--ui); }

@@ -171,3 +171,20 @@ if (! function_exists('rtgs_plus')) {
         return class_exists('Normalizer') ? \Normalizer::normalize($out, \Normalizer::FORM_C) : $out;
     }
 }
+
+/**
+ * <link> for the Noto Sans file used for every romanized reading and IPA on the reference pages.
+ * It is requested with &text= so Google sends one file: a font split by range would put ā and a
+ * combining tone mark in different files, and the mark could not stack on the letter.
+ */
+function reading_font_link(): string {
+    // Keep this list short: with too many characters Google ignores &text= and splits the font again.
+    // It holds ASCII, the accented letters and IPA used on the pages, and everything rtgs_plus() and
+    // pinyin tone marks can produce. Add a character here if a new reading needs it.
+    $chars = implode('', range(' ', '~')) . '–→·“”‘’'
+        . 'ÀÁÂÈÉÊÌÍÎÒÓÔ×ÙÚÛàáâèéêìíîòóôöùúûüĀāĒēĚěĪīŋŌōœŪūǍǎǏǐǑǒǓǔǕǖǗǘǙǚǛǜ'
+        . 'ɐɔɕɛɤɯɵʔʰʷˇˉˊˋː˙ḔḕḖḗṐṑṒṓ'
+        . "\u{0300}\u{0301}\u{0302}\u{0304}\u{030C}\u{031A}";
+    return '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&amp;display=swap&amp;text='
+        . rawurlencode($chars) . '" rel="stylesheet">';
+}

@@ -1,5 +1,6 @@
 <?= $this->extend('layout') ?>
 <?= $this->section('title') ?>Zhuyin &amp; Pinyin<?= $this->endSection() ?>
+<?= $this->section('head') ?><?= reading_font_link() ?><?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <?php
 // a card: zhuyin on top, pinyin under it, then a character (spoken on tap) or a short label
@@ -66,7 +67,7 @@ $table = function (array $rows, array $cols, string $caption) use ($initialPinyi
         <a href="#open">Syllables</a>
         <a href="#with-i">With ㄧ i</a>
         <a href="#with-u">With ㄨ u</a>
-        <a href="#with-yu">With ㄩ ü</a>
+        <a href="#with-yu">With ㄩ <span class="rd">ü</span></a>
         <a href="#rules">Pinyin spelling rules</a>
     </nav>
 
@@ -94,7 +95,7 @@ $table = function (array $rows, array $cols, string $caption) use ($initialPinyi
                     <?php endforeach ?>
                 </ul>
             <?php endforeach ?>
-            <p class="kana-note">ㄧ ㄨ ㄩ can stand between an initial and another final, as in <span lang="zh-TW">ㄐㄧㄚ</span> jia or <span lang="zh-TW">ㄍㄨㄛ</span> guo. ㄝ ê almost never stands alone; it appears in ㄧㄝ ie and ㄩㄝ üe.</p>
+            <p class="kana-note">ㄧ ㄨ ㄩ can stand between an initial and another final, as in <span lang="zh-TW">ㄐㄧㄚ</span> <span class="rd">jia</span> or <span lang="zh-TW">ㄍㄨㄛ</span> <span class="rd">guo</span>. ㄝ <span class="rd">ê</span> almost never stands alone; it appears in ㄧㄝ <span class="rd">ie</span> and ㄩㄝ <span class="rd">üe</span>.</p>
         </div>
 
         <div class="kana-sec" id="tones">
@@ -110,7 +111,7 @@ $table = function (array $rows, array $cols, string $caption) use ($initialPinyi
                     </button></li>
                 <?php endforeach ?>
             </ul>
-            <p class="kana-note">In zhuyin the 1st tone has no mark and the neutral dot goes <b>before</b> the syllable. Two 3rd tones in a row: the first becomes 2nd (<span lang="zh-TW">你好</span> nǐ hǎo is said ní hǎo).</p>
+            <p class="kana-note">In zhuyin the 1st tone has no mark and the neutral dot goes <b>before</b> the syllable. Two 3rd tones in a row: the first becomes 2nd (<span lang="zh-TW">你好</span> <span class="rd">nǐ hǎo</span> is said <span class="rd">ní hǎo</span>).</p>
         </div>
 
         <div class="kana-sec" id="open">
@@ -137,11 +138,11 @@ $table = function (array $rows, array $cols, string $caption) use ($initialPinyi
         <div class="kana-sec" id="rules">
             <h2 class="sec">Pinyin spelling rules</h2>
             <ul class="rule-list">
-                <li>With no initial, <b>i → y</b>, <b>u → w</b>, <b>ü → yu</b>: <span lang="zh-TW">ㄧㄚ</span> ya, <span lang="zh-TW">ㄨㄛ</span> wo, <span lang="zh-TW">ㄩㄝ</span> yue. Alone, i u ü are yi, wu, yu.</li>
-                <li>After <b>j q x</b> (and as yu), ü is written <b>u</b>: <span lang="zh-TW">ㄐㄩ</span> ju, <span lang="zh-TW">ㄒㄩㄝ</span> xue. Only after n and l are the dots kept: nü, lü.</li>
-                <li>Three finals are shortened after an initial: <span lang="zh-TW">ㄧㄡ</span> iou → <b>iu</b>, <span lang="zh-TW">ㄨㄟ</span> uei → <b>ui</b>, <span lang="zh-TW">ㄨㄣ</span> uen → <b>un</b>.</li>
+                <li>With no initial, <b>i → y</b>, <b>u → w</b>, <b>ü → yu</b>: <span lang="zh-TW">ㄧㄚ</span> <span class="rd">ya</span>, <span lang="zh-TW">ㄨㄛ</span> <span class="rd">wo</span>, <span lang="zh-TW">ㄩㄝ</span> <span class="rd">yue</span>. Alone, <span class="rd">i u ü</span> are <span class="rd">yi</span>, <span class="rd">wu</span>, <span class="rd">yu</span>.</li>
+                <li>After <b>j q x</b> (and as <span class="rd">yu</span>), <span class="rd">ü</span> is written <b>u</b>: <span lang="zh-TW">ㄐㄩ</span> <span class="rd">ju</span>, <span lang="zh-TW">ㄒㄩㄝ</span> <span class="rd">xue</span>. Only after <span class="rd">n</span> and <span class="rd">l</span> are the dots kept: <span class="rd">nü</span>, <span class="rd">lü</span>.</li>
+                <li>Three finals are shortened after an initial: <span lang="zh-TW">ㄧㄡ</span> <span class="rd">iou</span> → <b>iu</b>, <span lang="zh-TW">ㄨㄟ</span> <span class="rd">uei</span> → <b>ui</b>, <span lang="zh-TW">ㄨㄣ</span> <span class="rd">uen</span> → <b>un</b>.</li>
                 <li><span lang="zh-TW">ㄨㄥ</span> is <b>ong</b> after an initial and <b>weng</b> alone; <span lang="zh-TW">ㄩㄥ</span> is <b>iong</b> / <b>yong</b>.</li>
-                <li>The tone mark sits on a, else on o or e; in iu and ui it goes on the last letter: liù, guì.</li>
+                <li>The tone mark sits on <span class="rd">a</span>, else on <span class="rd">o</span> or <span class="rd">e</span>; in <span class="rd">iu</span> and <span class="rd">ui</span> it goes on the last letter: <span class="rd">liù</span>, <span class="rd">guì</span>.</li>
             </ul>
         </div>
     </section>

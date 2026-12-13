@@ -1,15 +1,6 @@
 <?= $this->extend('layout') ?>
 <?= $this->section('title') ?>Thai &amp; RTGS+<?= $this->endSection() ?>
-<?= $this->section('head') ?>
-<?php
-// One Noto Sans file holding just the RTGS+ and IPA characters. Google otherwise splits the font
-// by range, so ā and a combining tone mark land in different files and the mark can't stack.
-$chars = implode('', array_merge(range('a', 'z'), range('A', 'Z'), range('0', '9')))
-    . " '/|-–·,.()[]+āēīōūĀĒĪŌŪàáâǎèéêěìíîǐòóôǒùúûǔ"
-    . "\u{0300}\u{0301}\u{0302}\u{0304}\u{030C}\u{031A}ʰɕŋʔɯɛɔɤ";
-?>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&amp;display=swap&amp;text=<?= rawurlencode($chars) ?>" rel="stylesheet">
-<?= $this->endSection() ?>
+<?= $this->section('head') ?><?= reading_font_link() ?><?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <?php
 $classInfo = [
@@ -91,6 +82,7 @@ $contour = function (array $pitch): string {
         <a href="#tones">Tones</a>
         <a href="#tone-rules">Tone rules</a>
         <a href="#rtgs">How RTGS+ works</a>
+        <a href="#copy-vowels">Copy vowels</a>
     </nav>
 
     <section id="chart-sheet" class="kana-sheet thai-sheet" data-voice="th-TH" data-store="thai-hidden" style="--glyph: var(--l-th)">
@@ -104,7 +96,7 @@ $contour = function (array $pitch): string {
                 </ul>
                 <p class="kana-note mt-2"><?= esc($classInfo[$class][2]) ?></p>
             <?php endforeach ?>
-            <p class="kana-note">ฃ and ฅ (faded) are obsolete. อ is a silent carrier for a vowel at the start of a syllable. At the end of a syllable, consonants collapse to just <b>-k -t -p -n -m -ng</b>, plus ย and ว, which close a vowel as <b>-i</b> and <b>-o</b>. Final stops are unreleased, shown in IPA as /k̚ t̚ p̚/.</p>
+            <p class="kana-note">ฃ and ฅ (faded) are obsolete. อ is a silent carrier for a vowel at the start of a syllable. At the end of a syllable, consonants collapse to just <b>-k -t -p -n -m -ng</b>, plus ย and ว, which close a vowel as <b>-i</b> and <b>-o</b>. Final stops are unreleased, shown in IPA as <span class="rd">/k̚ t̚ p̚/</span>.</p>
         </div>
 
         <div class="kana-sec" id="clusters">
@@ -211,7 +203,7 @@ $contour = function (array $pitch): string {
                     </button></li>
                 <?php endforeach ?>
             </ul>
-            <p class="kana-note">Plain RTGS writes all five words as <i>pa</i>. <b>RTGS+ marks the tone on the vowel</b>: none for mid, <b>à</b> low, <b>â</b> falling, <b>á</b> high, <b>ǎ</b> rising. On a long vowel the tone sits above the bar: <?= $rp('pa_1') ?>.</p>
+            <p class="kana-note">Plain RTGS writes all five words as <i class="rd">pa</i>. <b>RTGS+ marks the tone on the vowel</b>: none for mid, <b>à</b> low, <b>â</b> falling, <b>á</b> high, <b>ǎ</b> rising. On a long vowel the tone sits above the bar: <?= $rp('pa_1') ?>.</p>
         </div>
 
         <div class="kana-sec" id="tone-rules">
@@ -269,28 +261,81 @@ $contour = function (array $pitch): string {
 
         <div class="kana-sec" id="rtgs">
             <h2 class="sec">How RTGS+ works</h2>
-            <p class="kana-note mt-0 mb-3">RTGS+ is plain RTGS with a few additions. Strip the marks, turn ' back into a vowel, c into ch and ɔ into o, and you have the official spelling again.</p>
+            <p class="kana-note mt-0 mb-3">RTGS+ is plain RTGS with a few additions. Strip the marks, turn <span class="rd">'</span> back into a vowel, <span class="rd">c</span> into <span class="rd">ch</span> and <span class="rd">ɔ</span> into <span class="rd">o</span>, and you have the official spelling again.</p>
             <ul class="rule-list">
                 <li><b>IPA for every consonant</b>, at the start and end of a syllable, as on the cards above.</li>
                 <li><b>c for จ.</b> RTGS writes จ and ฉ ช ฌ all as ch, though only the last three have a puff of air. RTGS+ keeps ch for those and uses <b>c</b> for จ: <span lang="th">จาน</span> <?= $rp('ca_n') ?> plate, <span lang="th">ช้าง</span> <?= $rp('cha_3ng') ?> elephant.</li>
-                <li><b>ɔ for ออ and เอาะ.</b> RTGS writes them as o, the same as โอ. RTGS+ keeps o for โอ [o] and uses <b>ɔ</b> for the open [ɔ]: <span lang="th">โต</span> <?= $rp('to_') ?> grow up, <span lang="th">ตอ</span> <?= $rp('tɔ_') ?> stump.</li>
-                <li><b>Tone marks</b> on the vowel: mid has none, low <b>à</b>, falling <b>â</b>, high <b>á</b>, rising <b>ǎ</b>. <span lang="th">ข้าว</span> rice is <?= $rp('kha_2o') ?> and <span lang="th">ขาว</span> white is <?= $rp('kha_4o') ?>; plain RTGS writes both as <i>khao</i>.</li>
+                <li><b>ɔ for ออ and เอาะ.</b> RTGS writes them as o, the same as โอ. RTGS+ keeps <span class="rd">o</span> for โอ <span class="rd">[o]</span> and uses <b>ɔ</b> for the open <span class="rd">[ɔ]</span>: <span lang="th">โต</span> <?= $rp('to_') ?> grow up, <span lang="th">ตอ</span> <?= $rp('tɔ_') ?> stump.</li>
+                <li><b>Tone marks</b> on the vowel: mid has none, low <b>à</b>, falling <b>â</b>, high <b>á</b>, rising <b>ǎ</b>. <span lang="th">ข้าว</span> rice is <?= $rp('kha_2o') ?> and <span lang="th">ขาว</span> white is <?= $rp('kha_4o') ?>; plain RTGS writes both as <i class="rd">khao</i>.</li>
                 <li><b>Long vowels</b> get a bar: <?= $rp('a_ i_ u_e u_ e_ a_e o_ ɔ_ o_e i_a u_ea u_a') ?>. Short vowels get nothing. The tone mark goes above the bar.</li>
                 <li><b>Half syllables</b>: when a short, unwritten a links two consonants, RTGS+ writes <b>'</b> instead of the vowel: <span lang="th">สว่าง</span> <?= $rp("s'wa_1ng") ?> bright, <span lang="th">ขนม</span> <?= $rp("kh'no4m") ?> snack, <span lang="th">ตลาด</span> <?= $rp("t'la_1t") ?> market.</li>
                 <li><b>A space between words.</b> Thai writes a sentence without spaces; RTGS+ puts one between each word, and the syllables of a word are written together: <span lang="th">ฉันไปโรงเรียน</span> <?= $rp('cha4n pai ro_ngri_an') ?>, I go to school.</li>
-                <li><b>A hyphen between two glottal stops.</b> A short open syllable ends in a catch, [ʔ], and a syllable starting with อ begins with one. When the two meet inside a word, RTGS+ writes <b>-</b> between them: <span lang="th">สะอาด</span> <?= $rp('sa1-a_1t') ?> clean. Elsewhere the syllables just join: <span lang="th">กระเป๋า</span> <?= $rp('kra1pa4o') ?> bag.</li>
+                <li><b>A hyphen between two glottal stops.</b> A short open syllable ends in a catch, <span class="rd">[ʔ]</span>, and a syllable starting with อ begins with one. When the two meet inside a word, RTGS+ writes <b>-</b> between them: <span lang="th">สะอาด</span> <?= $rp('sa1-a_1t') ?> clean. Elsewhere the syllables just join: <span lang="th">กระเป๋า</span> <?= $rp('kra1pa4o') ?> bag.</li>
             </ul>
             <h3 class="sub">Kept from RTGS</h3>
             <ul class="rule-list">
                 <li><b>h means a puff of air</b>, not a new sound: <b>ph</b> is a breathy p, <b>th</b> a breathy t. <span lang="th">ภูเก็ต</span> is <?= $rp('phu_ke1t') ?>, "poo-ket".</li>
-                <li><b>ue</b> is the unrounded u [ɯ] (<span lang="th">มือ</span> <?= $rp('mu_e') ?>, hand) and <b>oe</b> the vowel in <span lang="th">เธอ</span> <?= $rp('tho_e') ?>, you.</li>
+                <li><b>ue</b> is the unrounded u <span class="rd">[ɯ]</span> (<span lang="th">มือ</span> <?= $rp('mu_e') ?>, hand) and <b>oe</b> the vowel in <span lang="th">เธอ</span> <?= $rp('tho_e') ?>, you.</li>
                 <li>Silent letters under the cancel mark <span lang="th">◌์</span> are left out: <span lang="th">จันทร์</span> is <?= $rp('can') ?>.</li>
             </ul>
         </div>
     </section>
+        <div class="kana-sec" id="copy-vowels">
+            <h2 class="sec">Copy vowels</h2>
+            <p class="kana-note mt-0 mb-3">Tone marks and macrons are hard to type. Tap a vowel to copy it, then paste it into your notes. In each tone, the first column is short and the second is long.</p>
+            <?php
+            $toneCols = [['Mid', '', 'mid'], ['Low', '1', 'low'], ['Falling', '2', 'falling'], ['High', '3', 'high'], ['Rising', '4', 'rising']];
+            ?>
+            <div class="kana-scroll">
+                <table class="copy-table">
+                    <caption class="visually-hidden">RTGS+ vowels with tone marks, short and long, tap to copy</caption>
+                    <thead>
+                        <tr><th scope="col" rowspan="2"><span class="visually-hidden">Vowel</span></th>
+                            <?php foreach ($toneCols as [$label, , $cls]): ?><th scope="colgroup" colspan="2" class="h-<?= $cls ?>"><?= $label ?></th><?php endforeach ?>
+                        </tr>
+                        <tr><?php foreach ($toneCols as $t): ?><th scope="col">short</th><th scope="col">long</th><?php endforeach ?></tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach (['a', 'e', 'i', 'o', 'u', 'ɔ'] as $v): ?>
+                            <tr>
+                                <th scope="row"><?= esc($v) ?></th>
+                                <?php foreach ($toneCols as [$label, $d, $cls]): ?>
+                                    <?php foreach (['', '_'] as $len): $c = rtgs_plus($v . $len . $d); ?>
+                                        <td class="t-<?= $cls ?>"><button type="button" class="copy-v" data-copy="<?= esc($c, 'attr') ?>" aria-label="Copy <?= esc($c, 'attr') ?>, <?= $len ? 'long' : 'short' ?> <?= esc($v, 'attr') ?>, <?= strtolower($label) ?> tone"><?= esc($c) ?></button></td>
+                                    <?php endforeach ?>
+                                <?php endforeach ?>
+                            </tr>
+                        <?php endforeach ?>
+                    </tbody>
+                </table>
+            </div>
+            <p class="kana-note mb-0" role="status" aria-live="polite" id="copy-status">&nbsp;</p>
+        </div>
 </div>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
 <script src="<?= base_url('js/chart.js') ?>?v=1"></script>
+<script>
+(() => {
+    const status = document.getElementById('copy-status');
+    let timer;
+    document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.copy-v');
+        if (!btn) return;
+        const text = btn.dataset.copy;
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch {
+            const ta = Object.assign(document.createElement('textarea'), { value: text });
+            document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        }
+        document.querySelectorAll('.copy-v.copied').forEach(b => b.classList.remove('copied'));
+        btn.classList.add('copied');
+        status.textContent = 'Copied ' + text;
+        clearTimeout(timer);
+        timer = setTimeout(() => { btn.classList.remove('copied'); status.innerHTML = '&nbsp;'; }, 1600);
+    });
+})();
+</script>
 <?= $this->endSection() ?>
