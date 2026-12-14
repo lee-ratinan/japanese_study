@@ -282,6 +282,9 @@ h2.sec { font-size: 1.15rem; font-weight: 700; margin: 0 0 .9rem; }
 .track { flex: 1; height: 8px; border-radius: 4px; background: #E1E5EB; overflow: hidden; }
 .track i { display: block; height: 100%; background: var(--ink); border-radius: 4px; }
 .quiz-top .n { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.quiz-top .clock { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.quiz-time { font-size: 1.15rem; margin-top: .5rem; font-variant-numeric: tabular-nums; }
+.q-time { font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 4.5rem; }
 .q-card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; box-shadow: var(--lift); padding: 2.75rem 1.5rem 2.25rem; text-align: center; position: relative; margin-bottom: 1.5rem; }
 .q-ask { color: var(--muted); margin-bottom: 1rem; }
 .quiz-prompt { font-size: clamp(3rem, 11vw, 5rem); line-height: 1.15; overflow-wrap: anywhere; }

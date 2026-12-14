@@ -47,7 +47,6 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->post('quiz/start', 'Quiz::start');
     $routes->get('quiz/play', 'Quiz::play');
     $routes->post('quiz/answer', 'Quiz::answer');
-    $routes->post('quiz/next', 'Quiz::next');
     $routes->get('quiz/result', 'Quiz::result');
 
     $routes->get('api/conjugate', 'Api::conjugate');

@@ -7,7 +7,7 @@ use App\Models\ReferenceModel;
 use App\Models\ReviewModel;
 
 /**
- * Quiz flow: setup → start (questions built and kept in the session) → play/answer/next → result.
+ * Quiz flow: setup → start (questions built and kept in the session) → play (runs in JS, posting each answer) → result.
  */
 class Quiz extends BaseController
 {
@@ -53,47 +53,54 @@ class Quiz extends BaseController
         if ($quiz['index'] >= count($quiz['questions'])) {
             return redirect()->to('/quiz/result');
         }
-        $i = $quiz['index'];
+
+        // The page runs the quiz in JavaScript. Answers stay on the server, so the
+        // browser only gets what it needs to show each question.
+        $public = array_map(static fn (array $q) => [
+            'ask'        => $q['ask'],
+            'prompt'     => $q['prompt'],
+            'prompt_sub' => $q['prompt_sub'],
+            'kind'       => $q['kind'],
+            'options'    => $q['options'] ?? [],
+        ], $quiz['questions']);
 
         return view('quiz/question', [
-            'q'        => $quiz['questions'][$i],
-            'number'   => $i + 1,
-            'total'    => count($quiz['questions']),
-            'result'   => $quiz['results'][$i] ?? null,
-            'mode'     => QuizBuilder::MODES[$quiz['mode']][0],
-            'score'    => count(array_filter($quiz['results'], fn ($r) => $r['correct'])),
+            'questions' => $public,
+            'start'     => $quiz['index'],
+            'mode'      => QuizBuilder::MODES[$quiz['mode']][0],
+            'spentMs'   => array_sum(array_column($quiz['results'], 'ms')),
         ]);
     }
 
+    /**
+     * Records one answer and moves on. Called with fetch(): JSON in, JSON out.
+     * Body: {index, answer, ms}. The index guards against a double submit.
+     */
     public function answer()
     {
         $quiz = session('quiz');
         if (! $quiz) {
-            return redirect()->to('/quiz');
+            return $this->response->setStatusCode(409)->setJSON(['error' => 'No quiz in progress.', 'csrf' => csrf_hash()]);
         }
+        $body = $this->request->getJSON(true) ?? [];
         $i = $quiz['index'];
-        // ignore a double submit of the same question
-        if (! isset($quiz['results'][$i]) && isset($quiz['questions'][$i])) {
+        if ((int) ($body['index'] ?? -1) === $i && isset($quiz['questions'][$i])) {
             $q = $quiz['questions'][$i];
-            $given = (string) $this->request->getPost('answer');
+            $given = (string) ($body['answer'] ?? '');
             $correct = (new QuizBuilder())->isCorrect($q, $given);
             (new ReviewModel())->record($this->userId(), $q['item_type'], $q['item_id'], $correct, $quiz['mode']);
-            $quiz['results'][$i] = ['given' => $given, 'correct' => $correct];
-            session()->set('quiz', $quiz);
-        }
-
-        return redirect()->to('/quiz/play');
-    }
-
-    public function next()
-    {
-        $quiz = session('quiz');
-        if ($quiz && isset($quiz['results'][$quiz['index']])) {
+            // time on this question, as measured in the browser; capped at an hour
+            $ms = max(0, min(3_600_000, (int) ($body['ms'] ?? 0)));
+            $quiz['results'][$i] = ['given' => $given, 'correct' => $correct, 'ms' => $ms];
             $quiz['index']++;
             session()->set('quiz', $quiz);
         }
 
-        return redirect()->to('/quiz/play');
+        return $this->response->setJSON([
+            'next' => $quiz['index'],
+            'done' => $quiz['index'] >= count($quiz['questions']),
+            'csrf' => csrf_hash(),
+        ]);
     }
 
     public function result()
