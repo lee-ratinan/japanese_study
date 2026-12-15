@@ -56,7 +56,7 @@ class Api extends BaseController
             // the exception code is Gemini's HTTP status (0 when there was no answer at all)
             $message = match ($e->getCode()) {
                 503      => 'Sorry, AI service is unavailable. Please try again later.',
-                429      => 'Sorry, there is no quota left. Please wait for the quota reset after midnight Pacific Time',
+                429, 402 => 'Sorry, there is no quota left. Please wait for the quota reset after midnight Pacific Time',
                 401, 403 => 'Sorry, something went wrong. This service is not available at the moment.',
                 default  => 'Could not get a reading. Try again, or type it in.',
             };

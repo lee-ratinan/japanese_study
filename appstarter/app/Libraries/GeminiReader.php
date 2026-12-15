@@ -98,6 +98,22 @@ class GeminiReader
         return array_keys(self::INSTRUCTIONS);
     }
 
+    /** Total time a lookup may take, all attempts together. Keep it under the web server's timeout (nginx: 60 s). */
+    private const BUDGET = 55;
+
+    /** Longest wait for one answer from Gemini, and for the connection to open. */
+    private const TIMEOUT = 45;
+
+    private const CONNECT_TIMEOUT = 10;
+
+    /** Statuses worth one more try: 0 is no answer at all (timeout, network), 503/504 a busy model. */
+    private const RETRY_ON = [0, 503, 504];
+
+    /** Seconds to wait before the retry, and the least time that must be left for one to be worth it. */
+    private const RETRY_DELAY = 2;
+
+    private const RETRY_MIN = 10;
+
     /** The reading of $word in $lang, ready to put in the reading field. $userId is only for the log. */
     public function read(string $lang, string $word, ?int $userId = null): string
     {
@@ -127,15 +143,61 @@ class GeminiReader
                     'properties' => ['reading' => ['type' => 'STRING']],
                     'required'   => ['reading'],
                 ],
-            ],
+            ] + self::thinking($url),
         ];
 
-        // one log line per call, written whatever happens (see log())
+        // one try, then at most one retry if the model was busy or did not answer in time,
+        // as long as enough of the time budget is left
+        $deadline = microtime(true) + self::BUDGET;
+        for ($attempt = 1; ; $attempt++) {
+            $timeout = (int) min(self::TIMEOUT, $deadline - microtime(true));
+
+            try {
+                return $this->attempt($lang, $word, $userId, $url, $key, $payload, $attempt, $timeout);
+            } catch (RuntimeException $e) {
+                $left = $deadline - microtime(true) - self::RETRY_DELAY;
+                if ($attempt >= 2 || ! in_array($e->getCode(), self::RETRY_ON, true) || $left < self::RETRY_MIN) {
+                    throw $e;
+                }
+                sleep(self::RETRY_DELAY);
+            }
+        }
+    }
+
+    /**
+     * Turns "thinking" down as far as the model allows: a reading needs no reasoning, and thinking is
+     * most of the wait on newer models. Gemini 3 and later take a level, 2.5 a token budget.
+     * Older models, or a URL this cannot read, get nothing, so the request stays valid.
+     */
+    private static function thinking(string $url): array
+    {
+        if (! preg_match('~/models/gemini-(\d+(?:\.\d+)?)-([a-z]+)~', $url, $m)) {
+            return [];
+        }
+        [, $version, $tier] = $m;
+        $flash = str_starts_with($tier, 'flash');
+
+        if (version_compare($version, '3', '>=')) {
+            return ['thinkingConfig' => ['thinkingLevel' => $flash ? 'minimal' : 'low']];
+        }
+        if (version_compare($version, '2.5', '>=') && $flash) {
+            return ['thinkingConfig' => ['thinkingBudget' => 0]];
+        }
+
+        return [];   // 2.5 Pro cannot turn thinking off
+    }
+
+    /** One call to Gemini, logged. The exception code is the HTTP status (0 when nothing came back). */
+    private function attempt(string $lang, string $word, ?int $userId, string $url, string $key, array $payload, int $attempt, int $timeout): string
+    {
+        // one log line per attempt, written whatever happens (see log())
         $entry = [
             'time'      => date('c'),
             'user_id'   => $userId,
             'lang'      => $lang,
             'word'      => $word,
+            'attempt'   => $attempt,
+            'timeout'   => $timeout,
             'url'       => strtok($url, '?'),   // never the query string, in case a key is ever put there
             'request'   => $payload,
             'status'    => null,
@@ -156,8 +218,9 @@ class GeminiReader
                     'Content-Type: application/json',
                     'x-goog-api-key: ' . $key,
                 ],
-                CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE),
-                CURLOPT_TIMEOUT    => 20,
+                CURLOPT_POSTFIELDS     => json_encode($payload, JSON_UNESCAPED_UNICODE),
+                CURLOPT_CONNECTTIMEOUT => min(self::CONNECT_TIMEOUT, $timeout),
+                CURLOPT_TIMEOUT        => $timeout,
             ]);
             $responseBody = curl_exec($ch);
             $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -165,7 +228,7 @@ class GeminiReader
             $entry['status'] = $status;
 
             if ($responseBody === false) {
-                throw new RuntimeException('Could not reach Gemini: ' . curl_error($ch));
+                throw new RuntimeException('Could not reach Gemini: ' . curl_error($ch), 0);
             }
             $response = json_decode($responseBody, true);
             // keep the raw body when it is not JSON, so nothing is lost
@@ -178,7 +241,7 @@ class GeminiReader
             $text = $response['candidates'][0]['content']['parts'][0]['text'] ?? '';
             $reading = trim((string) (json_decode($text, true)['reading'] ?? ''));
             if ($reading === '') {
-                throw new RuntimeException('Gemini did not return a reading.');
+                throw new RuntimeException('Gemini did not return a reading.', 200);
             }
             $entry['shorthand'] = $reading;
 
