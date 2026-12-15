@@ -52,4 +52,5 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
 
     $routes->get('api/conjugate', 'Api::conjugate');
     $routes->get('api/meanings', 'Api::meanings');
+    $routes->get('api/reading', 'Api::reading');
 });

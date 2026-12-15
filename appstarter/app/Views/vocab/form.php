@@ -36,7 +36,11 @@ $oldForms = old('forms');
                     </div>
                     <div class="col-md-6" id="reading-wrap">
                         <label class="form-label" for="reading" id="reading-label">Reading</label>
-                        <input class="form-control form-control-lg cjk" id="reading" name="reading" value="<?= esc($v('reading')) ?>">
+                        <div class="input-group input-group-lg">
+                            <input class="form-control cjk" id="reading" name="reading" value="<?= esc($v('reading')) ?>">
+                            <button type="button" class="btn btn-outline-primary" id="fill-reading" hidden disabled title="Fill in the reading from the word" aria-label="Fill in the reading from the word"><i class="bi bi-stars" aria-hidden="true"></i></button>
+                        </div>
+                        <div class="form-text" id="reading-status" role="status" aria-live="polite"></div>
                     </div>
                     <div class="col-md-6" id="romanization-wrap">
                         <label class="form-label" for="romanization" id="romanization-label">Romanization</label>
@@ -123,6 +127,7 @@ $oldForms = old('forms');
 <script>
 const LANGS = <?= json_encode($languages, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
 const NO_READING = <?= json_encode(LANGS_WITHOUT_READING) ?>;
+const AUTO_READING = <?= json_encode(\App\Libraries\GeminiReader::languages()) ?>;
 const HELP = {
     ja: 'Use the dictionary (jisho) form: 食べる, not 食べます.',
     'zh-TW': 'Traditional characters, e.g. 學習.',
@@ -137,6 +142,9 @@ function applyLanguage() {
     const noReading = NO_READING.includes(lang());
     $('#reading-wrap').hidden = noReading;
     $('#reading').disabled = noReading;   // disabled fields are not submitted
+    $('#fill-reading').hidden = !AUTO_READING.includes(lang());
+    $('#reading-status').textContent = '';
+    updateFillButton();
     $('#reading-label').textContent ='Reading' + (l.reading_label ? ' (' + l.reading_label + ')' : '');
     $('#romanization-wrap').hidden = !l.romanization_label;
     $('#romanization-label').textContent = l.romanization_label || 'Romanization';
@@ -151,6 +159,37 @@ function applyLanguage() {
     grids.forEach(g => g.hidden = g.dataset.formsLang !== lang());
     $('#forms-card').hidden = !grids.some(g => !g.hidden);
 }
+
+// fill the reading from Gemini (only for languages in AUTO_READING, and only once a word is typed)
+let fillingReading = false;
+function updateFillButton() {
+    $('#fill-reading').disabled = fillingReading || !$('#word').value.trim();
+}
+async function fillReading() {
+    const btn = $('#fill-reading'), status = $('#reading-status');
+    if (!AUTO_READING.includes(lang()) || !$('#word').value.trim()) return;
+    if ($('#reading').value.trim() && !confirm('Replace the reading you typed?')) return;
+    fillingReading = true;
+    updateFillButton();
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>';
+    status.textContent = 'Getting the reading…';
+    try {
+        const params = new URLSearchParams({ lang: lang(), word: $('#word').value.trim() });
+        const res = await fetch('<?= base_url('api/reading') ?>?' + params, { headers: { Accept: 'application/json' } });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not get a reading.');
+        $('#reading').value = data.reading;
+        status.textContent = 'Filled in. Check it before you save.';
+    } catch (e) {
+        status.textContent = e.message;
+    } finally {
+        fillingReading = false;
+        btn.innerHTML = '<i class="bi bi-stars" aria-hidden="true"></i>';
+        updateFillButton();
+    }
+}
+$('#word').addEventListener('input', updateFillButton);
+$('#fill-reading').addEventListener('click', fillReading);
 
 function formInputs() {
     return $$('[data-forms-lang="' + lang() + '"] input');

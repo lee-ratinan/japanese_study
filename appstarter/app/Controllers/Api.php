@@ -2,9 +2,11 @@
 
 namespace App\Controllers;
 
+use App\Libraries\GeminiReader;
 use App\Libraries\JapaneseConjugator;
 use App\Models\ReferenceModel;
 use App\Models\VocabularyModel;
+use RuntimeException;
 
 /** Small JSON helpers for the add-word form. */
 class Api extends BaseController
@@ -29,6 +31,30 @@ class Api extends BaseController
         }
 
         return $this->response->setJSON(['forms' => (object) $forms]);
+    }
+
+    /**
+     * GET /api/reading?lang=th&word=ข้าว → {reading: "khā̂o"}, asked of Gemini.
+     * GET, like the other helpers here: a POST would rotate the CSRF token and break the form's own submit.
+     */
+    public function reading()
+    {
+        $lang = (string) $this->request->getGet('lang');
+        $word = trim((string) $this->request->getGet('word'));
+        if ($word === '' || mb_strlen($word) > 100) {
+            return $this->response->setStatusCode(400)->setJSON(['error' => 'Enter a word first.']);
+        }
+        if (! in_array($lang, GeminiReader::languages(), true)) {
+            return $this->response->setStatusCode(400)->setJSON(['error' => 'Readings cannot be filled in for this language.']);
+        }
+
+        try {
+            return $this->response->setJSON(['reading' => (new GeminiReader())->read($lang, $word)]);
+        } catch (RuntimeException $e) {
+            log_message('error', 'Reading lookup failed: ' . $e->getMessage());
+
+            return $this->response->setStatusCode(502)->setJSON(['error' => 'Could not get a reading. Try again, or type it in.']);
+        }
     }
 
     public function meanings()
