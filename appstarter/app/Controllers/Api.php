@@ -49,11 +49,19 @@ class Api extends BaseController
         }
 
         try {
-            return $this->response->setJSON(['reading' => (new GeminiReader())->read($lang, $word)]);
+            return $this->response->setJSON(['reading' => (new GeminiReader())->read($lang, $word, $this->userId())]);
         } catch (RuntimeException $e) {
             log_message('error', 'Reading lookup failed: ' . $e->getMessage());
 
-            return $this->response->setStatusCode(502)->setJSON(['error' => 'Could not get a reading. Try again, or type it in.']);
+            // the exception code is Gemini's HTTP status (0 when there was no answer at all)
+            $message = match ($e->getCode()) {
+                503      => 'Sorry, AI service is unavailable. Please try again later.',
+                429      => 'Sorry, there is no quota left. Please wait for the quota reset after midnight Pacific Time',
+                401, 403 => 'Sorry, something went wrong. This service is not available at the moment.',
+                default  => 'Could not get a reading. Try again, or type it in.',
+            };
+
+            return $this->response->setStatusCode(502)->setJSON(['error' => $message]);
         }
     }
 

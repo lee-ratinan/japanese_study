@@ -98,8 +98,8 @@ class GeminiReader
         return array_keys(self::INSTRUCTIONS);
     }
 
-    /** The reading of $word in $lang, ready to put in the reading field. */
-    public function read(string $lang, string $word): string
+    /** The reading of $word in $lang, ready to put in the reading field. $userId is only for the log. */
+    public function read(string $lang, string $word, ?int $userId = null): string
     {
         $instruction = self::INSTRUCTIONS[$lang] ?? throw new RuntimeException('No reading assistant for this language.');
         $url = (string) env('GEMINI_URL');
@@ -130,36 +130,86 @@ class GeminiReader
             ],
         ];
 
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_POST           => true,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER     => [
-                'Content-Type: application/json',
-                'x-goog-api-key: ' . $key,
-            ],
-            CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE),
-            CURLOPT_TIMEOUT    => 20,
-        ]);
-        $responseBody = curl_exec($ch);
-        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $error = curl_error($ch);
+        // one log line per call, written whatever happens (see log())
+        $entry = [
+            'time'      => date('c'),
+            'user_id'   => $userId,
+            'lang'      => $lang,
+            'word'      => $word,
+            'url'       => strtok($url, '?'),   // never the query string, in case a key is ever put there
+            'request'   => $payload,
+            'status'    => null,
+            'ms'        => null,
+            'response'  => null,
+            'shorthand' => null,
+            'reading'   => null,
+            'error'     => null,
+        ];
+        $started = hrtime(true);
 
-        if ($responseBody === false) {
-            throw new RuntimeException('Could not reach Gemini: ' . $error);
-        }
-        $response = json_decode($responseBody, true);
-        if ($status !== 200) {
-            throw new RuntimeException('Gemini error ' . $status . ': ' . ($response['error']['message'] ?? 'unknown'));
-        }
+        try {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_POST           => true,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_HTTPHEADER     => [
+                    'Content-Type: application/json',
+                    'x-goog-api-key: ' . $key,
+                ],
+                CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE),
+                CURLOPT_TIMEOUT    => 20,
+            ]);
+            $responseBody = curl_exec($ch);
+            $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $entry['ms'] = intdiv(hrtime(true) - $started, 1_000_000);
+            $entry['status'] = $status;
 
-        $text = $response['candidates'][0]['content']['parts'][0]['text'] ?? '';
-        $reading = trim((string) (json_decode($text, true)['reading'] ?? ''));
-        if ($reading === '') {
-            throw new RuntimeException('Gemini did not return a reading.');
-        }
+            if ($responseBody === false) {
+                throw new RuntimeException('Could not reach Gemini: ' . curl_error($ch));
+            }
+            $response = json_decode($responseBody, true);
+            // keep the raw body when it is not JSON, so nothing is lost
+            $entry['response'] = $response ?? $responseBody;
+            if ($status !== 200) {
+                // the HTTP status is the exception code, so the caller can tell the user what happened
+                throw new RuntimeException('Gemini error ' . $status . ': ' . ($response['error']['message'] ?? 'unknown'), $status);
+            }
 
-        // Thai comes back in shorthand (kha_2o); turn it into RTGS+ with real marks (khā̂o)
-        return $lang === 'th' ? rtgs_plus($reading) : $reading;
+            $text = $response['candidates'][0]['content']['parts'][0]['text'] ?? '';
+            $reading = trim((string) (json_decode($text, true)['reading'] ?? ''));
+            if ($reading === '') {
+                throw new RuntimeException('Gemini did not return a reading.');
+            }
+            $entry['shorthand'] = $reading;
+
+            // Thai comes back in shorthand (kha_2o); turn it into RTGS+ with real marks (khā̂o)
+            $entry['reading'] = $lang === 'th' ? rtgs_plus($reading) : $reading;
+
+            return $entry['reading'];
+        } catch (RuntimeException $e) {
+            $entry['error'] = $e->getMessage();
+
+            throw $e;
+        } finally {
+            $this->log($entry);
+        }
+    }
+
+    /**
+     * Appends one JSON line per call to writable/logs/gemini/reading-YYYY-MM-DD.jsonl, for studying
+     * how well the prompts work. A failed write never stops the reading from being returned.
+     */
+    private function log(array $entry): void
+    {
+        try {
+            $dir = WRITEPATH . 'logs/gemini/';
+            if (! is_dir($dir)) {
+                mkdir($dir, 0775, true);
+            }
+            $line = json_encode($entry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+            file_put_contents($dir . 'reading-' . date('Y-m-d') . '.jsonl', $line . "\n", FILE_APPEND | LOCK_EX);
+        } catch (\Throwable $e) {
+            log_message('error', 'Could not write the Gemini log: ' . $e->getMessage());
+        }
     }
 }
