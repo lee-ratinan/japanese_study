@@ -34,7 +34,7 @@ $oldForms = old('forms');
                         <input class="form-control form-control-lg cjk" id="word" name="word" value="<?= esc($v('word')) ?>" required autofocus>
                         <div class="form-text" id="word-help"></div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-6" id="reading-wrap">
                         <label class="form-label" for="reading" id="reading-label">Reading</label>
                         <input class="form-control form-control-lg cjk" id="reading" name="reading" value="<?= esc($v('reading')) ?>">
                     </div>
@@ -77,7 +77,9 @@ $oldForms = old('forms');
                                     <label class="form-label small mb-1"><?= esc($t['name_en']) ?></label>
                                     <div class="input-group input-group-sm">
                                         <input class="form-control" name="forms[<?= $t['id'] ?>][form]" data-form="<?= $t['id'] ?>" value="<?= esc($cur['form'] ?? '') ?>" placeholder="form">
+                                        <?php if (lang_has_reading($fLang)): ?>
                                         <input class="form-control" name="forms[<?= $t['id'] ?>][reading]" data-form-reading="<?= $t['id'] ?>" value="<?= esc($cur['reading'] ?? '') ?>" placeholder="reading">
+                                        <?php endif ?>
                                     </div>
                                 </div>
                             <?php endforeach ?>
@@ -120,6 +122,7 @@ $oldForms = old('forms');
 <?= $this->section('scripts') ?>
 <script>
 const LANGS = <?= json_encode($languages, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
+const NO_READING = <?= json_encode(LANGS_WITHOUT_READING) ?>;
 const HELP = {
     ja: 'Use the dictionary (jisho) form: 食べる, not 食べます.',
     'zh-TW': 'Traditional characters, e.g. 學習.',
@@ -131,7 +134,10 @@ const lang = () => $('input[name=language_code]:checked').value;
 
 function applyLanguage() {
     const l = LANGS[lang()];
-    $('#reading-label').textContent = 'Reading' + (l.reading_label ? ' (' + l.reading_label + ')' : '');
+    const noReading = NO_READING.includes(lang());
+    $('#reading-wrap').hidden = noReading;
+    $('#reading').disabled = noReading;   // disabled fields are not submitted
+    $('#reading-label').textContent ='Reading' + (l.reading_label ? ' (' + l.reading_label + ')' : '');
     $('#romanization-wrap').hidden = !l.romanization_label;
     $('#romanization-label').textContent = l.romanization_label || 'Romanization';
     $('#word-help').textContent = HELP[lang()] || '';

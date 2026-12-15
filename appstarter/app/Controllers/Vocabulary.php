@@ -165,6 +165,15 @@ class Vocabulary extends BaseController
         $allowed = array_column((new ReferenceModel())->formTypes()[$data['language_code']] ?? [], 'id');
         $forms = array_intersect_key($forms, array_flip($allowed));
 
+        // Latin-alphabet languages have no separate reading
+        if (! lang_has_reading($data['language_code'])) {
+            $data['reading'] = null;
+            foreach ($forms as &$f) {
+                $f['reading'] = null;
+            }
+            unset($f);
+        }
+
         return [$data, $meanings, $forms];
     }
 
