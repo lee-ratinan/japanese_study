@@ -19,7 +19,7 @@ class GeminiReader
         - Base your output on the Royal Thai General System of Transcription (RTGS), with these RTGS+ changes:
 
         CONSONANTS
-        - Initials as in RTGS: ก k, ข ฃ ค ฅ ฆ kh, ง ng, ฉ ช ฌ ch, ซ ศ ษ ส s, ญ ย y, ฎ ด d, ฏ ต t,
+        - Initials as in RTGS: ก k, ข ค ฆ kh, ง ng, ฉ ช ฌ ch, ซ ศ ษ ส s, ญ ย y, ฎ ด d, ฏ ต t,
           ฐ ฑ ฒ ถ ท ธ th, ณ น n, บ b, ป p, ผ พ ภ ph, ฝ ฟ f, ม m, ร r, ล ฬ l, ว w, ห ฮ h.
         - จ is "c" (not "ch"). ฉ ช ฌ stay "ch".
         - อ at the start of a syllable is a silent carrier: write nothing for it.
@@ -30,13 +30,13 @@ class GeminiReader
         - Silent letters under ◌์ (the cancel mark) are left out. A leading silent ห (หม หน หย …) or อ (อย) is not written.
 
         VOWELS
-        - Vowel letters: a, i, ue (ɯ), u, e, ae (ɛ), o (โอ), ɔ (ออ and เอาะ), oe (เออ), ia, uea, ua.
+        - Vowel letters: a, i, ue, u, e, ae, oe, ia, uea, ua.
           Other vowels: ำ = am, ใ ไ = ai, เา = ao, ฤ = rue, ฦ = lue.
-        - Use "ɔ" for ออ and เอาะ, and "o" for โอ and short unwritten o (คน khon).
-        - A long vowel takes "_" right after its FIRST letter: a_ i_ u_e u_ e_ a_e o_ ɔ_ o_e i_a u_ea u_a.
+        - Use "ɔ" for ออ and เอาะ, and "o" for โอ
+        - A long vowel takes "¯" right above its FIRST letter: ā ē ī ō ū ɔ̄
           Short vowels take nothing.
         - A half syllable (an unwritten short a linking two consonants, as in ขนม สว่าง ตลาด) is written
-          with an apostrophe instead of the vowel: kh'no4m, s'wa_1ng, t'la_1t.
+          with an apostrophe instead of the vowel: kh'nǒm, s'wā̀ng, t'lā̀t.
 
         TONES
         - Work out the tone from the first consonant's class, the syllable type and the tone mark:
@@ -48,44 +48,40 @@ class GeminiReader
           * ◌่ mai ek: mid/high → low; low → falling.
           * ◌้ mai tho: mid/high → falling; low → high.
           * ◌๊ mai tri → high. ◌๋ mai chattawa → rising.
-        - Write the tone as a digit right after the vowel's first letter, after "_" if the vowel is long:
-          no digit = mid, 1 = low, 2 = falling, 3 = high, 4 = rising. e.g. kha_2o, kha_4o, cha4n.
+        - Write the tone by a diacritical mark above the vowel's first letter, above "¯" if the vowel is long:
+          no mark = mid, à = low, â = falling, á = high, ǎ = rising. e.g. ข้าว khā̂o, ขาว khā̌o, ฉัน chǎn.
 
         SPACING
         - Syllables of one word are written together. Put a space between separate words.
         - Write "-" only between two glottal stops inside a word: a short open syllable followed by a syllable
-          starting with อ (สะอาด sa1-a_1t). Otherwise just join syllables (กระเป๋า kra1pa4o).
+          starting with อ (สะอาด sà-ā̀t). Otherwise, just join syllables (กระเป๋า kràpǎo).
 
         EXAMPLES (Thai → reading)
-        - จาน → ca_n
-        - ช้าง → cha_3ng
-        - ข้าว → kha_2o
-        - ขาว → kha_4o
-        - ขวา → khwa_4
-        - โต → to_
-        - ตอ → tɔ_
+        - จาน → cān
+        - ช้าง → chā́ng
+        - ขวา → khwā̌
+        - โต → tō
+        - ตอ → tɔ̄
         - กัน → kan
-        - สวน → su_4an
+        - สวน → sū̌an
         - เป็น → pen
-        - แข็ง → khae4ng
+        - แข็ง → khǎeng
         - คน → khon
-        - ยืน → yu_en
-        - เดิน → do_en
-        - เลย → lo_ei
-        - มือ → mu_e
-        - ทราย → sa_i
+        - ยืน → yūen
+        - เดิน → dōen
+        - เลย → lōei
+        - มือ → mūe
+        - ทราย → sāi
         - จริง → cing
-        - สร้าง → sa_2ng
+        - สร้าง → sā̂ng
         - จันทร์ → can
-        - หมา → ma_4
-        - อยู่ → yu_1
-        - ภูเก็ต → phu_ke1t
-        - สว่าง → s'wa_1ng
-        - ขนม → kh'no4m
-        - ตลาด → t'la_1t
-        - สะอาด → sa1-a_1t
-        - กระเป๋า → kra1pa4o
-        - ฉันไปโรงเรียน → cha4n pai ro_ngri_an
+        - หมา → mā̌
+        - อยู่ → yū̀
+        - ภูเก็ต → phūkèt
+        - สว่าง → s'wā̀ng
+        - ขนม → kh'nǒm
+        - ตลาด → t'lā̀t.
+        - สะอาด → sà-ā̀t
 
         OUTPUT
         - Return ONLY a JSON object of the form {"reading": "<romanized string>"}, with no explanations,
