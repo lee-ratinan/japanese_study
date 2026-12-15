@@ -33,8 +33,7 @@ class GeminiReader
         - Vowel letters: a, i, ue, u, e, ae, oe, ia, uea, ua.
           Other vowels: ำ = am, ใ ไ = ai, เา = ao, ฤ = rue, ฦ = lue.
         - Use "ɔ" for ออ and เอาะ, and "o" for โอ
-        - A long vowel takes "¯" right above its FIRST letter: ā ē ī ō ū ɔ̄
-          Short vowels take nothing.
+        - A long vowel takes "¯" right above its FIRST letter: ā ē ī ō ū ɔ̄. Short vowels take nothing. Use ī instead of i¯
         - A half syllable (an unwritten short a linking two consonants, as in ขนม สว่าง ตลาด) is written
           with an apostrophe instead of the vowel: kh'nǒm, s'wā̀ng, t'lā̀t.
 
@@ -50,6 +49,7 @@ class GeminiReader
           * ◌๊ mai tri → high. ◌๋ mai chattawa → rising.
         - Write the tone by a diacritical mark above the vowel's first letter, above "¯" if the vowel is long:
           no mark = mid, à = low, â = falling, á = high, ǎ = rising. e.g. ข้าว khā̂o, ขาว khā̌o, ฉัน chǎn.
+          When the mark is above i, use ì î í ǐ
 
         SPACING
         - Syllables of one word are written together. Put a space between separate words.
