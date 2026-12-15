@@ -14,7 +14,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <?= $this->renderSection('head') ?>
-    <link href="<?= base_url("css/study.css") ?>?v=33" rel="stylesheet">
+    <link href="<?= base_url("css/study.css") ?>?v=38" rel="stylesheet">
 </head>
 <body class="<?= trim($this->renderSection('bodyClass')) ?>">
 <?php if (session('user_id')):
@@ -26,7 +26,7 @@
         str_starts_with($path, '/grammar')   => 'grammar',
         str_starts_with($path, '/quiz')      => 'quiz',
         $path === '/ranks'                   => 'ranks',
-        in_array($path, ['/reference', '/kana', '/hangul', '/zhuyin', '/jyutping', '/thai'], true) => 'ref',
+        in_array($path, ['/reference', '/kana', '/conjugation', '/hangul', '/zhuyin', '/jyutping', '/thai'], true) => 'ref',
         default                              => '',
     };
     $cur = fn (string $s) => $section === $s ? ' aria-current="page"' : '';

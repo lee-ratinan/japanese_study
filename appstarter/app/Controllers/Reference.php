@@ -15,6 +15,14 @@ class Reference extends BaseController
             'sample'  => ['あ', 'き', 'し', 'ア', 'キ', 'シ'],
         ],
         [
+            'path'    => 'conjugation',
+            'lang'    => 'ja',
+            'title'   => 'Japanese Conjugation',
+            'native'  => '活用',
+            'summary' => 'The three verb groups and every common form side by side, Group 1 endings row by row, the て form rules, adjectives, exceptions and casual contractions.',
+            'sample'  => ['か', 'き', 'く', 'け', 'こ', 'て'],
+        ],
+        [
             'path'    => 'zhuyin',
             'lang'    => 'zh-TW',
             'title'   => 'Zhuyin & Pinyin',

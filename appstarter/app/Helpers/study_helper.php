@@ -19,6 +19,16 @@ if (! function_exists('lang_badge')) {
     }
 }
 
+if (! function_exists('lang_has_reading')) {
+    /** Languages written in the Latin alphabet need no separate reading. */
+    define('LANGS_WITHOUT_READING', ['es', 'id', 'haw']);
+
+    function lang_has_reading(string $code): bool
+    {
+        return ! in_array($code, LANGS_WITHOUT_READING, true);
+    }
+}
+
 if (! function_exists('pos_label')) {
     function pos_label(?int $posId): string
     {
@@ -187,4 +197,98 @@ function reading_font_link(): string {
         . "\u{0300}\u{0301}\u{0302}\u{0304}\u{030C}\u{031A}";
     return '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&amp;display=swap&amp;text='
         . rawurlencode($chars) . '" rel="stylesheet">';
+}
+
+if (! function_exists('ja_ruby')) {
+    /**
+     * Japanese written with furigana as 食[た]べる, turned into <ruby> markup.
+     * The kanji run right before each [reading] gets the reading; "|" (a word break for romaji) is dropped.
+     */
+    function ja_ruby(string $s): string
+    {
+        $parts = preg_split('/([\p{Han}々]+)\[([^\]]+)\]/u', str_replace('|', '', $s), -1, PREG_SPLIT_DELIM_CAPTURE);
+        $out = '';
+        foreach ($parts as $i => $p) {
+            $out .= match ($i % 3) {
+                0 => esc($p),
+                1 => '<ruby>' . esc($p),
+                2 => '<rp>(</rp><rt>' . esc($p) . '</rt><rp>)</rp></ruby>',
+            };
+        }
+
+        return $out;
+    }
+}
+
+if (! function_exists('ja_reading')) {
+    /** The kana reading of a 食[た]べる string: each kanji run is swapped for its reading. */
+    function ja_reading(string $s): string
+    {
+        return preg_replace('/[\p{Han}々]+\[([^\]]+)\]/u', '$1', $s);
+    }
+}
+
+if (! function_exists('ja_romaji')) {
+    /**
+     * Hepburn romaji for kana, as on the kana chart (shi, chi, tsu, fu, ji).
+     * Long vowels are spelled as the kana are (ou, ei), so each kana can be traced. "|" becomes a space.
+     */
+    function ja_romaji(string $s): string
+    {
+        static $two = [
+            'きゃ' => 'kya', 'きゅ' => 'kyu', 'きょ' => 'kyo', 'しゃ' => 'sha', 'しゅ' => 'shu', 'しょ' => 'sho',
+            'ちゃ' => 'cha', 'ちゅ' => 'chu', 'ちょ' => 'cho', 'にゃ' => 'nya', 'にゅ' => 'nyu', 'にょ' => 'nyo',
+            'ひゃ' => 'hya', 'ひゅ' => 'hyu', 'ひょ' => 'hyo', 'みゃ' => 'mya', 'みゅ' => 'myu', 'みょ' => 'myo',
+            'りゃ' => 'rya', 'りゅ' => 'ryu', 'りょ' => 'ryo', 'ぎゃ' => 'gya', 'ぎゅ' => 'gyu', 'ぎょ' => 'gyo',
+            'じゃ' => 'ja', 'じゅ' => 'ju', 'じょ' => 'jo', 'びゃ' => 'bya', 'びゅ' => 'byu', 'びょ' => 'byo',
+            'ぴゃ' => 'pya', 'ぴゅ' => 'pyu', 'ぴょ' => 'pyo',
+        ];
+        static $one = [
+            'あ' => 'a', 'い' => 'i', 'う' => 'u', 'え' => 'e', 'お' => 'o',
+            'か' => 'ka', 'き' => 'ki', 'く' => 'ku', 'け' => 'ke', 'こ' => 'ko',
+            'さ' => 'sa', 'し' => 'shi', 'す' => 'su', 'せ' => 'se', 'そ' => 'so',
+            'た' => 'ta', 'ち' => 'chi', 'つ' => 'tsu', 'て' => 'te', 'と' => 'to',
+            'な' => 'na', 'に' => 'ni', 'ぬ' => 'nu', 'ね' => 'ne', 'の' => 'no',
+            'は' => 'ha', 'ひ' => 'hi', 'ふ' => 'fu', 'へ' => 'he', 'ほ' => 'ho',
+            'ま' => 'ma', 'み' => 'mi', 'む' => 'mu', 'め' => 'me', 'も' => 'mo',
+            'や' => 'ya', 'ゆ' => 'yu', 'よ' => 'yo',
+            'ら' => 'ra', 'り' => 'ri', 'る' => 'ru', 'れ' => 're', 'ろ' => 'ro',
+            'わ' => 'wa', 'を' => 'o', 'ん' => 'n',
+            'が' => 'ga', 'ぎ' => 'gi', 'ぐ' => 'gu', 'げ' => 'ge', 'ご' => 'go',
+            'ざ' => 'za', 'じ' => 'ji', 'ず' => 'zu', 'ぜ' => 'ze', 'ぞ' => 'zo',
+            'だ' => 'da', 'ぢ' => 'ji', 'づ' => 'zu', 'で' => 'de', 'ど' => 'do',
+            'ば' => 'ba', 'び' => 'bi', 'ぶ' => 'bu', 'べ' => 'be', 'ぼ' => 'bo',
+            'ぱ' => 'pa', 'ぴ' => 'pi', 'ぷ' => 'pu', 'ぺ' => 'pe', 'ぽ' => 'po',
+            '|' => ' ', ' ' => ' ',
+        ];
+
+        $chars = mb_str_split(mb_convert_kana($s, 'c'));
+        $syl = [];
+        for ($i = 0, $n = count($chars); $i < $n; $i++) {
+            $pair = $chars[$i] . ($chars[$i + 1] ?? '');
+            if (isset($two[$pair])) {
+                $syl[] = $two[$pair];
+                $i++;
+            } else {
+                $syl[] = $one[$chars[$i]] ?? $chars[$i];
+            }
+        }
+
+        $out = '';
+        foreach ($syl as $i => $r) {
+            $next = $syl[$i + 1] ?? '';
+            if ($r === 'っ') {
+                // small tsu doubles the next consonant; before ch it is written t (matcha)
+                $out .= str_starts_with($next, 'ch') ? 't' : substr($next, 0, 1);
+            } elseif ($r === 'ー') {
+                $out .= substr($out, -1);
+            } elseif ($r === 'n' && $next !== '' && str_contains('aiueoy', $next[0])) {
+                $out .= "n'";
+            } else {
+                $out .= $r;
+            }
+        }
+
+        return $out;
+    }
 }

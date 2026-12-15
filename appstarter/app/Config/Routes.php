@@ -20,6 +20,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('ranks', 'Leaderboard::index');
     $routes->get('reference', 'Reference::index');
     $routes->get('kana', 'Kana::index');
+    $routes->get('conjugation', 'Conjugation::index');
     $routes->get('hangul', 'Hangul::index');
     $routes->get('zhuyin', 'Zhuyin::index');
     $routes->get('jyutping', 'Jyutping::index');
