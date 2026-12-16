@@ -98,11 +98,14 @@ class GeminiReader
         return array_keys(self::INSTRUCTIONS);
     }
 
-    /** Total time a lookup may take, all attempts together. Keep it under the web server's timeout (nginx: 60 s). */
-    private const BUDGET = 55;
+    /**
+     * Total time a lookup may take, all attempts together: one full wait, plus room for a retry after
+     * a quick failure. The web server's timeout must be longer than this (nginx's default is 60 s).
+     */
+    private const BUDGET = 300;
 
     /** Longest wait for one answer from Gemini, and for the connection to open. */
-    private const TIMEOUT = 45;
+    private const TIMEOUT = 280;
 
     private const CONNECT_TIMEOUT = 10;
 
