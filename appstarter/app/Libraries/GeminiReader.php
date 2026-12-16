@@ -181,7 +181,7 @@ class GeminiReader
         $flash = str_starts_with($tier, 'flash');
 
         if (version_compare($version, '3', '>=')) {
-            return ['thinkingConfig' => ['thinkingLevel' => $flash ? 'minimal' : 'low']];
+            return ['thinkingConfig' => ['thinkingLevel' => 'low']];
         }
         if (version_compare($version, '2.5', '>=') && $flash) {
             return ['thinkingConfig' => ['thinkingBudget' => 0]];
