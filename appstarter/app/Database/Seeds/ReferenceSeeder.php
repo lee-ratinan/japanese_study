@@ -16,6 +16,10 @@ class ReferenceSeeder extends Seeder
             ['code' => 'ja',    'name_en' => 'Japanese',           'native_name' => '日本語',   'reading_label' => 'Kana',     'romanization_label' => 'Romaji', 'sort_order' => 1],
             ['code' => 'zh-TW', 'name_en' => 'Taiwanese Mandarin', 'native_name' => '台灣華語', 'reading_label' => 'Zhuyin',   'romanization_label' => 'Pinyin', 'sort_order' => 2],
             ['code' => 'yue',   'name_en' => 'Cantonese',          'native_name' => '廣東話',   'reading_label' => 'Jyutping', 'romanization_label' => null,     'sort_order' => 3],
+            ['code' => 'vi',    'name_en' => 'Vietnamese',         'native_name' => 'Tiếng Việt', 'reading_label' => null,     'romanization_label' => null,     'sort_order' => 9],
+            ['code' => 'it',    'name_en' => 'Italian',            'native_name' => 'italiano', 'reading_label' => null,       'romanization_label' => null,     'sort_order' => 10],
+            ['code' => 'de',    'name_en' => 'German',             'native_name' => 'Deutsch',  'reading_label' => null,       'romanization_label' => null,     'sort_order' => 11],
+            ['code' => 'fr',    'name_en' => 'French',             'native_name' => 'français', 'reading_label' => null,       'romanization_label' => null,     'sort_order' => 12],
         ];
         foreach ($languages as $row) {
             if (! $this->db->table('language')->where('code', $row['code'])->countAllResults()) {

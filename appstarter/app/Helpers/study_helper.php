@@ -13,7 +13,7 @@ if (! function_exists('lang_badge')) {
     /** Small coloured language tag. */
     function lang_badge(string $code): string
     {
-        $short = ['ja' => '日', 'zh-TW' => '華', 'yue' => '粵', 'ko' => '한', 'haw' => '🏝️', 'th' => 'ท', 'es' => 'ES', 'id' => 'ID'][$code] ?? strtoupper($code);
+        $short = ['ja' => '日', 'zh-TW' => '華', 'yue' => '粵', 'ko' => '한', 'haw' => '🏝️', 'th' => 'ท', 'es' => 'es', 'id' => 'ID', 'vi' => 'TV', 'it' => 'it', 'de' => 'de', 'fr' => 'fr'][$code] ?? strtoupper($code);
 
         return '<span class="lang-badge lang-' . esc($code, 'attr') . '" title="' . esc(lang_name($code), 'attr') . '">' . esc($short) . '</span>';
     }
@@ -21,7 +21,7 @@ if (! function_exists('lang_badge')) {
 
 if (! function_exists('lang_has_reading')) {
     /** Languages written in the Latin alphabet need no separate reading. */
-    define('LANGS_WITHOUT_READING', ['es', 'id', 'haw']);
+    define('LANGS_WITHOUT_READING', ['es', 'id', 'haw', 'vi', 'it', 'de', 'fr']);
 
     function lang_has_reading(string $code): bool
     {
