@@ -25,6 +25,47 @@ class ReferenceModel
         );
     }
 
+    /**
+     * The codes of the languages a user picked, in sort order, or [] when they never
+     * picked any (which means every language).
+     */
+    public function chosenCodes(int $userId): array
+    {
+        if (! isset(self::$cache['mine'][$userId])) {
+            $picked = array_column(
+                $this->db->table('user_language')->select('language_code')->where('user_id', $userId)->get()->getResultArray(),
+                'language_code'
+            );
+            // keep the global sort order
+            self::$cache['mine'][$userId] = array_values(array_intersect(array_keys($this->languages()), $picked));
+        }
+
+        return self::$cache['mine'][$userId];
+    }
+
+    /** @return array<string, array> the languages the user studies (all of them when they never picked), keyed by code */
+    public function myLanguages(int $userId): array
+    {
+        $codes = $this->chosenCodes($userId);
+
+        return $codes ? array_intersect_key($this->languages(), array_flip($codes)) : $this->languages();
+    }
+
+    /** Replace the user's languages. Unknown codes are ignored. */
+    public function setMyLanguages(int $userId, array $codes): void
+    {
+        $codes = array_values(array_intersect(array_keys($this->languages()), $codes));
+        $this->db->transStart();
+        $this->db->table('user_language')->where('user_id', $userId)->delete();
+        if ($codes) {
+            $this->db->table('user_language')->insertBatch(
+                array_map(static fn ($c) => ['user_id' => $userId, 'language_code' => $c], $codes)
+            );
+        }
+        $this->db->transComplete();
+        unset(self::$cache['mine'][$userId]);
+    }
+
     /** All parts of speech, parents first, each with parent_name filled in. */
     public function partsOfSpeech(): array
     {

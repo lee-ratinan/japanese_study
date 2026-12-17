@@ -25,6 +25,27 @@ class ReviewModel
         $this->db = db_connect();
     }
 
+    /**
+     * The codes of the languages the user picked ([] = every language). Hidden languages
+     * stay in the database (and in quizzes and search); they are only left out of lists
+     * and stats. Call this before building a query: it runs a query of its own, which
+     * would reset the table aliases of a query still being built.
+     */
+    private function chosen(int $userId): array
+    {
+        return (new ReferenceModel())->chosenCodes($userId);
+    }
+
+    /** Limits a query to the given language codes ([] = no limit). */
+    private static function onlyMine($b, array $codes, string $column = 'v.language_code')
+    {
+        if ($codes) {
+            $b->whereIn($column, $codes);
+        }
+
+        return $b;
+    }
+
     private function table(string $type): string
     {
         if (! in_array($type, self::TYPES, true)) {
@@ -104,8 +125,10 @@ class ReviewModel
     /** Dictionary words not in the user's list, with the same language / type / level filters. */
     private function newWords(int $userId, array $filters, int $limit, int $offset): array
     {
+        $codes = $this->chosen($userId);
         $b = $this->db->table('vocabulary v')
             ->whereNotIn('v.id', static fn ($s) => $s->select('vocabulary_id')->from('user_vocabulary')->where('user_id', $userId));
+        self::onlyMine($b, $codes);
         $this->applyWordFilters($b, $filters);
         $total = $b->countAllResults(false);
         $sort = ($filters['sort'] ?? '') === 'word' ? 'v.word ASC' : 'v.created_at DESC';
@@ -117,9 +140,11 @@ class ReviewModel
 
     private function myWordsBuilder(int $userId, array $f)
     {
+        $codes = $this->chosen($userId);
         $b = $this->db->table('user_vocabulary uv')
             ->join('vocabulary v', 'v.id = uv.vocabulary_id')
             ->where('uv.user_id', $userId);
+        self::onlyMine($b, $codes);
         $this->applyWordFilters($b, $f);
         if (! empty($f['due'])) {
             $b->where('uv.due_at <=', date('Y-m-d H:i:s'));
@@ -144,39 +169,52 @@ class ReviewModel
         }
     }
 
+    /** How many words the user has learned in each language, hidden ones included: [code => count]. */
+    public function wordCounts(int $userId): array
+    {
+        return array_map('intval', array_column($this->db->table('user_vocabulary uv')
+            ->select('v.language_code, COUNT(*) AS n')
+            ->join('vocabulary v', 'v.id = uv.vocabulary_id')
+            ->where('uv.user_id', $userId)->groupBy('v.language_code')
+            ->get()->getResultArray(), 'n', 'language_code'));
+    }
+
     /** Numbers for the dashboard. */
     public function stats(int $userId): array
     {
+        $codes = $this->chosen($userId);
         $now = date('Y-m-d H:i:s');
-        $byLang = $this->db->table('user_vocabulary uv')
+        $byLang = self::onlyMine($this->db->table('user_vocabulary uv')
             ->select('v.language_code, COUNT(*) AS total, SUM(uv.due_at <= ' . $this->db->escape($now) . ') AS due, SUM(uv.box >= 4) AS strong')
             ->join('vocabulary v', 'v.id = uv.vocabulary_id')
-            ->where('uv.user_id', $userId)->groupBy('v.language_code')
+            ->where('uv.user_id', $userId), $codes)->groupBy('v.language_code')
             ->get()->getResultArray();
-        $grammar = $this->db->table('user_grammar')
-            ->select('COUNT(*) AS total, SUM(due_at <= ' . $this->db->escape($now) . ') AS due')
-            ->where('user_id', $userId)->get()->getRowArray();
+        $grammar = self::onlyMine($this->db->table('user_grammar ug')
+            ->select('COUNT(*) AS total, SUM(ug.due_at <= ' . $this->db->escape($now) . ') AS due')
+            ->join('grammar g', 'g.id = ug.grammar_id')
+            ->where('ug.user_id', $userId), $codes, 'g.language_code')->get()->getRowArray();
         $week = $this->db->table('quiz_log')
             ->select('COUNT(*) AS answered, SUM(is_correct) AS correct')
             ->where('user_id', $userId)->where('answered_at >=', date('Y-m-d H:i:s', strtotime('-7 days')))
             ->get()->getRowArray();
-        $boxes = $this->db->table('user_vocabulary')->select('box, COUNT(*) AS n')
-            ->where('user_id', $userId)->groupBy('box')->get()->getResultArray();
-        $boxRows = $this->db->table('user_vocabulary uv')
+        $boxRows = self::onlyMine($this->db->table('user_vocabulary uv')
             ->select('v.language_code, uv.box, COUNT(*) AS n')
             ->join('vocabulary v', 'v.id = uv.vocabulary_id')
-            ->where('uv.user_id', $userId)->groupBy(['v.language_code', 'uv.box'])
+            ->where('uv.user_id', $userId), $codes)->groupBy(['v.language_code', 'uv.box'])
             ->get()->getResultArray();
         $boxesByLang = [];
+        $boxes = [];
         foreach ($boxRows as $r) {
             $boxesByLang[$r['language_code']][(int) $r['box']] = (int) $r['n'];
+            $boxes[$r['box']] = ($boxes[$r['box']] ?? 0) + (int) $r['n'];
         }
+        ksort($boxes);
 
         return [
             'by_language'       => array_column($byLang, null, 'language_code'),
             'grammar'           => ['total' => (int) $grammar['total'], 'due' => (int) $grammar['due']],
             'week'              => ['answered' => (int) $week['answered'], 'correct' => (int) $week['correct']],
-            'boxes'             => array_column($boxes, 'n', 'box'),
+            'boxes'             => $boxes,
             'boxes_by_language' => $boxesByLang,
         ];
     }
@@ -204,19 +242,23 @@ class ReviewModel
     /** The user's words with the earliest review dates: the top of their review pile. */
     public function pile(int $userId, int $limit = 3): array
     {
-        return $this->db->table('user_vocabulary uv')
+        $codes = $this->chosen($userId);
+
+        return self::onlyMine($this->db->table('user_vocabulary uv')
             ->select('v.id, v.language_code, v.word, v.reading, v.romanization, v.pos_id, uv.box, uv.due_at')
             ->join('vocabulary v', 'v.id = uv.vocabulary_id')
-            ->where('uv.user_id', $userId)->orderBy('uv.due_at', 'ASC')->limit($limit)
+            ->where('uv.user_id', $userId), $codes)->orderBy('uv.due_at', 'ASC')->limit($limit)
             ->get()->getResultArray();
     }
 
     public function recentWords(int $userId, int $limit = 8): array
     {
-        return $this->db->table('user_vocabulary uv')
+        $codes = $this->chosen($userId);
+
+        return self::onlyMine($this->db->table('user_vocabulary uv')
             ->select('v.id, v.language_code, v.word, v.reading, uv.created_at AS learned_at')
             ->join('vocabulary v', 'v.id = uv.vocabulary_id')
-            ->where('uv.user_id', $userId)->orderBy('uv.created_at', 'DESC')->limit($limit)
+            ->where('uv.user_id', $userId), $codes)->orderBy('uv.created_at', 'DESC')->limit($limit)
             ->get()->getResultArray();
     }
 }

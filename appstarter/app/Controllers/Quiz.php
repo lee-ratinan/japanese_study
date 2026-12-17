@@ -14,12 +14,26 @@ class Quiz extends BaseController
     public function index()
     {
         $ref = new ReferenceModel();
+        $mine = $this->myLanguages();
+        $codes = array_keys($mine);
+        $last = session('quiz_settings') ?? ['mode' => 'meaning', 'count' => 10, 'due_only' => false];
+        // fall back to the user's first two languages when the last ones are hidden now
+        if (! isset($mine[$last['lang'] ?? ''])) {
+            $last['lang'] = $codes[0];
+        }
+        if (! isset($mine[$last['lang2'] ?? '']) || $last['lang2'] === $last['lang']) {
+            $last['lang2'] = $codes[0] === $last['lang'] ? ($codes[1] ?? $codes[0]) : $codes[0];
+        }
+        $modes = $this->modes();
+        if (! isset($modes[$last['mode']])) {
+            $last['mode'] = 'meaning';
+        }
 
         return view('quiz/setup', [
-            'modes'     => QuizBuilder::MODES,
-            'languages' => $ref->languages(),
+            'modes'     => $modes,
+            'languages' => $mine,
             'pos'       => $ref->partsOfSpeech(),
-            'last'      => session('quiz_settings') ?? ['mode' => 'meaning', 'lang' => 'ja', 'lang2' => 'zh-TW', 'count' => 10, 'due_only' => false],
+            'last'      => $last,
             'stats'     => (new ReviewModel())->stats($this->userId()),
         ]);
     }
@@ -35,6 +49,9 @@ class Quiz extends BaseController
             'pos'      => (int) $this->request->getPost('pos') ?: null,
         ];
         session()->set('quiz_settings', $o);
+        if ($o['mode'] === 'cross' && ! isset($this->modes()['cross'])) {
+            return redirect()->to('/quiz')->with('error', 'Quizzes across languages need at least two languages. Add another one on your profile.');
+        }
         $questions = (new QuizBuilder())->build($this->userId(), $o);
         if (! $questions) {
             return redirect()->to('/quiz')->with('error', $this->emptyReason($o));
@@ -115,6 +132,17 @@ class Quiz extends BaseController
             'results'   => $quiz['results'],
             'mode'      => QuizBuilder::MODES[$quiz['mode']][0],
         ]);
+    }
+
+    /** The quiz modes this user can play: no cross-language quiz with only one language. */
+    private function modes(): array
+    {
+        $modes = QuizBuilder::MODES;
+        if (count($this->myLanguages()) < 2) {
+            unset($modes['cross']);
+        }
+
+        return $modes;
     }
 
     private function emptyReason(array $o): string

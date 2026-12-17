@@ -42,6 +42,21 @@
                 <input class="form-control" id="display_name" name="display_name" value="<?= esc(old('display_name', $user['display_name'])) ?>" maxlength="100" required>
                 <div class="form-text">Username: @<?= esc($user['username']) ?></div>
             </div>
+            <fieldset class="mb-4">
+                <legend class="form-label fs-6 mb-1">My languages</legend>
+                <p class="form-text mt-0 mb-2">Languages you untick are hidden from your word list, home page and leaderboard. Your words and progress are kept, and come back when you tick the language again.</p>
+                <?php $picked = old('languages') ?? $mine; ?>
+                <ul class="list-unstyled my-langs mb-0">
+                    <?php foreach ($languages as $code => $l): $n = $counts[$code] ?? 0; ?>
+                        <li class="form-check">
+                            <input class="form-check-input" type="checkbox" name="languages[]" value="<?= esc($code, 'attr') ?>" id="ml-<?= esc($code, 'attr') ?>" <?= in_array($code, $picked, true) ? 'checked' : '' ?>>
+                            <label class="form-check-label" for="ml-<?= esc($code, 'attr') ?>">
+                                <?= lang_badge($code) ?> <?= esc($l['name_en']) ?> <span class="text-body-secondary"><?= esc($l['native_name']) ?><?= $n ? ' · ' . $n . ($n === 1 ? ' word' : ' words') : '' ?></span>
+                            </label>
+                        </li>
+                    <?php endforeach ?>
+                </ul>
+            </fieldset>
             <button class="btn btn-primary w-100" id="pic-save">Save profile</button>
         </form>
     </div></div>

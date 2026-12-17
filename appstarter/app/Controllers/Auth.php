@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\ReferenceModel;
 use App\Models\UserModel;
 
 class Auth extends BaseController
@@ -34,7 +35,7 @@ class Auth extends BaseController
             return redirect()->to('/login')->with('error', 'Sign-up is closed.');
         }
 
-        return view('auth/register');
+        return view('auth/register', ['languages' => (new ReferenceModel())->languages()]);
     }
 
     public function create()
@@ -47,10 +48,12 @@ class Auth extends BaseController
             'display_name' => 'required|max_length[100]',
             'password'     => 'required|min_length[6]',
             'password2'    => 'required|matches[password]',
+            'language'     => 'required|in_list[' . implode(',', array_keys((new ReferenceModel())->languages())) . ']',
         ];
         $messages = [
             'username'  => ['is_unique' => 'That username is taken.'],
             'password2' => ['matches' => 'The passwords do not match.'],
+            'language'  => ['required' => 'Pick the language you want to study.', 'in_list' => 'Pick the language you want to study.'],
         ];
         if (! $this->validate($rules, $messages)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
@@ -61,9 +64,12 @@ class Auth extends BaseController
             'display_name'  => trim((string) $this->request->getPost('display_name')),
             'password_hash' => password_hash((string) $this->request->getPost('password'), PASSWORD_DEFAULT),
         ]);
+        $lang = (string) $this->request->getPost('language');
+        (new ReferenceModel())->setMyLanguages((int) $id, [$lang]);
         $this->startSession($model->find($id));
+        session()->set('last_lang', $lang);
 
-        return redirect()->to('/')->with('message', 'Welcome! Start by adding a word you learned today.');
+        return redirect()->to('/')->with('message', 'Welcome! Start by adding a word you learned today. You can add more languages on your profile.');
     }
 
     public function password()

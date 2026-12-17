@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\ReferenceModel;
 use CodeIgniter\Controller;
 use CodeIgniter\HTTP\CLIRequest;
 use CodeIgniter\HTTP\IncomingRequest;
@@ -30,6 +31,47 @@ abstract class BaseController extends Controller
     protected function userId(): int
     {
         return (int) session('user_id');
+    }
+
+    /** The languages the user studies (every language when they never picked), keyed by code. */
+    protected function myLanguages(): array
+    {
+        return (new ReferenceModel())->myLanguages($this->userId());
+    }
+
+    /** The language a new word or grammar point starts in: the last one used, if the user still studies it. */
+    protected function defaultLang(): string
+    {
+        $mine = $this->myLanguages();
+        $last = (string) session('last_lang');
+
+        return isset($mine[$last]) ? $last : (string) array_key_first($mine);
+    }
+
+    /**
+     * Languages for a form's language picker: the user's own, plus the item's
+     * language when it is one they have hidden (so editing it keeps it).
+     */
+    protected function pickerLanguages(?string $current): array
+    {
+        $mine = $this->myLanguages();
+        $all = (new ReferenceModel())->languages();
+        if ($current !== null && ! isset($mine[$current]) && isset($all[$current])) {
+            $mine = array_intersect_key($all, $mine + [$current => true]);
+        }
+
+        return $mine;
+    }
+
+    /** Drops words in languages the user has hidden from lists of rows grouped by key: [key => [row, ...]]. */
+    protected function onlyMine(array $groups): array
+    {
+        $mine = $this->myLanguages();
+        foreach ($groups as $k => $rows) {
+            $groups[$k] = array_values(array_filter($rows, static fn ($r) => isset($mine[$r['language_code']])));
+        }
+
+        return $groups;
     }
 
     /** POST value trimmed to a string, or null when empty. */

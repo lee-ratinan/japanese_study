@@ -16,17 +16,17 @@ class Grammar extends BaseController
         $mine = $this->request->getGet('all') ? false : true;
 
         return view('grammar/index', [
-            'rows'      => (new GrammarModel())->listing($this->userId(), $lang, $q, $mine),
+            'rows'      => (new GrammarModel())->listing($this->userId(), $lang, $q, $mine, array_keys($this->myLanguages())),
             'lang'      => $lang,
             'q'         => $q,
             'mine'      => $mine,
-            'languages' => (new ReferenceModel())->languages(),
+            'languages' => $this->myLanguages(),
         ]);
     }
 
     public function new()
     {
-        return $this->form(null, ['language_code' => session('last_lang') ?: 'ja'], [[], [], []]);
+        return $this->form(null, ['language_code' => $this->defaultLang()], [[], [], []]);
     }
 
     public function edit(int $id)
@@ -43,7 +43,7 @@ class Grammar extends BaseController
     {
         return view('grammar/form', [
             'id' => $id, 'g' => $g, 'examples' => $examples,
-            'languages' => (new ReferenceModel())->languages(),
+            'languages' => $this->pickerLanguages($g['language_code'] ?? null),
         ]);
     }
 

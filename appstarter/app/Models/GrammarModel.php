@@ -55,14 +55,20 @@ class GrammarModel
         return $id;
     }
 
-    /** All grammar points (optionally filtered), with the user's progress. */
-    public function listing(int $userId, ?string $lang, ?string $q, bool $mineOnly): array
+    /**
+     * All grammar points (optionally filtered), with the user's progress.
+     * $langs limits the list to those languages (null: every language).
+     */
+    public function listing(int $userId, ?string $lang, ?string $q, bool $mineOnly, ?array $langs = null): array
     {
         $b = $this->db->table('grammar g')
             ->select('g.*, ug.id AS in_list, ug.box, ug.due_at')
             ->join('user_grammar ug', 'ug.grammar_id = g.id AND ug.user_id = ' . (int) $userId, $mineOnly ? 'inner' : 'left');
         if ($lang) {
             $b->where('g.language_code', $lang);
+        }
+        if ($langs !== null) {
+            $b->whereIn('g.language_code', $langs ?: ['']);
         }
         if ($q !== null && trim($q) !== '') {
             $q = trim($q);

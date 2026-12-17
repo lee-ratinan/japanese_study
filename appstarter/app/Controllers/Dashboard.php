@@ -3,7 +3,6 @@
 namespace App\Controllers;
 
 use App\Models\LeaderboardModel;
-use App\Models\ReferenceModel;
 use App\Models\ReviewModel;
 use App\Models\VocabularyModel;
 
@@ -14,6 +13,7 @@ class Dashboard extends BaseController
         $review = new ReviewModel();
         $vocab = new VocabularyModel();
         $userId = $this->userId();
+        $mine = $this->myLanguages();
 
         $recent = $review->recentWords($userId);
         $pile = $review->pile($userId);
@@ -26,7 +26,7 @@ class Dashboard extends BaseController
             $topMeanings = array_column($vocab->meanings((int) $top['id']), 'meaning_en');
             foreach ($vocab->relatedByMeaning((int) $top['id']) as $words) {
                 foreach ($words as $w) {
-                    if ($w['language_code'] !== $top['language_code'] && ! isset($kin[$w['language_code']])) {
+                    if ($w['language_code'] !== $top['language_code'] && isset($mine[$w['language_code']]) && ! isset($kin[$w['language_code']])) {
                         $kin[$w['language_code']] = $w;
                     }
                 }
@@ -41,7 +41,7 @@ class Dashboard extends BaseController
             'pile'        => $pile,
             'topMeanings' => $topMeanings,
             'kin'         => array_slice($kin, 0, 4),
-            'languages'   => (new ReferenceModel())->languages(),
+            'languages'   => $mine,
             'ranks'       => (new LeaderboardModel())->myRanks($userId),
         ]);
     }

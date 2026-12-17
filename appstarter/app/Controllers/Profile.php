@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Models\ReferenceModel;
+use App\Models\ReviewModel;
 use App\Models\UserModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use GdImage;
@@ -24,8 +26,14 @@ class Profile extends BaseController
     public function index()
     {
         $user = (new UserModel())->find($this->userId());
+        $ref = new ReferenceModel();
 
-        return view('profile', ['user' => $user]);
+        return view('profile', [
+            'user'      => $user,
+            'languages' => $ref->languages(),
+            'mine'      => array_keys($ref->myLanguages($this->userId())),
+            'counts'    => (new ReviewModel())->wordCounts($this->userId()),
+        ]);
     }
 
     public function update()
@@ -37,6 +45,11 @@ class Profile extends BaseController
         ]];
         if (! $this->validate($rules, $messages)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+        $ref = new ReferenceModel();
+        $langs = array_intersect(array_keys($ref->languages()), (array) $this->request->getPost('languages'));
+        if (! $langs) {
+            return redirect()->back()->withInput()->with('error', 'Pick at least one language.');
         }
 
         $model = new UserModel();
@@ -55,6 +68,7 @@ class Profile extends BaseController
         }
 
         $model->update($user['id'], $data);
+        $ref->setMyLanguages((int) $user['id'], $langs);
         if (array_key_exists('avatar', $data) && $user['avatar'] && $user['avatar'] !== $data['avatar']) {
             $this->deleteAvatarFile($user['avatar']);
         }

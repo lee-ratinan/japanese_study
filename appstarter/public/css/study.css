@@ -848,3 +848,7 @@ h2.sec { font-size: 1.15rem; font-weight: 700; margin: 0 0 .9rem; }
     .conj-table th:first-child { width: 8.5rem; }
     .godan-table th:first-child { width: 3rem; }
 }
+
+/* ---------- profile: my languages ---------- */
+.my-langs .form-check { padding-block: .3rem; }
+.my-langs .lang-badge { margin-right: .35rem; }

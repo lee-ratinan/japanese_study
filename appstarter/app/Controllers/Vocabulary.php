@@ -33,14 +33,14 @@ class Vocabulary extends BaseController
             'pages'     => (int) ceil($total / self::PER_PAGE),
             'filters'   => $filters,
             'meanings'  => (new VocabularyModel())->meaningSummaries(array_column($rows, 'id')),
-            'languages' => $ref->languages(),
+            'languages' => $this->myLanguages(),
             'pos'       => $ref->partsOfSpeech(),
         ]);
     }
 
     public function new()
     {
-        $lang = $this->request->getGet('lang') ?: (session('last_lang') ?: 'ja');
+        $lang = $this->request->getGet('lang') ?: $this->defaultLang();
 
         return $this->form(null, [
             'language_code' => $lang,
@@ -66,7 +66,7 @@ class Vocabulary extends BaseController
             'word'      => $word,
             'meanings'  => old('meanings') ?? $meanings,
             'forms'     => $forms,
-            'languages' => $ref->languages(),
+            'languages' => $this->pickerLanguages($word['language_code'] ?? null),
             'pos'       => $ref->partsOfSpeech(),
             'formTypes' => $ref->formTypes(),
         ]);
@@ -126,7 +126,7 @@ class Vocabulary extends BaseController
             'pos'       => $ref->pos($word['pos_id'] ? (int) $word['pos_id'] : null),
             'language'  => $ref->languages()[$word['language_code']],
             'meanings'  => $vocab->meanings($id),
-            'related'   => $vocab->relatedByMeaning($id),
+            'related'   => $this->onlyMine($vocab->relatedByMeaning($id)),
             'forms'     => $vocab->forms($id),
             'progress'  => (new ReviewModel())->get($this->userId(), 'vocabulary', $id),
         ]);

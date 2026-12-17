@@ -104,7 +104,11 @@ class LeaderboardModel
         }
 
         $out = [];
+        $chosen = (new ReferenceModel())->chosenCodes($userId);
         foreach ($byLang as $lang => $scores) {
+            if ($chosen && ! in_array($lang, $chosen, true)) {
+                continue; // a language the user has hidden
+            }
             $out[$lang] = ['learners' => count($scores)] + self::climb($scores, $userId);
         }
 

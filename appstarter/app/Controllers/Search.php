@@ -3,7 +3,6 @@
 namespace App\Controllers;
 
 use App\Models\GrammarModel;
-use App\Models\ReferenceModel;
 use App\Models\VocabularyModel;
 
 /** "I've seen this word before — what does it mean again?" */
@@ -22,7 +21,7 @@ class Search extends BaseController
             'words'     => $words,
             'meanings'  => $vocab->meaningSummaries(array_column($words, 'id')),
             'grammar'   => $q !== '' ? (new GrammarModel())->listing($this->userId(), $lang, $q, false) : [],
-            'languages' => (new ReferenceModel())->languages(),
+            'languages' => $this->myLanguages(),
         ]);
     }
 }

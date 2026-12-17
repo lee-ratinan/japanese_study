@@ -3,14 +3,13 @@
 namespace App\Controllers;
 
 use App\Models\LeaderboardModel;
-use App\Models\ReferenceModel;
 use App\Models\ReviewModel;
 
 class Leaderboard extends BaseController
 {
     public function index()
     {
-        $languages = (new ReferenceModel())->languages();
+        $languages = $this->myLanguages();
         $userId = $this->userId();
         $lang = (string) $this->request->getGet('lang');
 
